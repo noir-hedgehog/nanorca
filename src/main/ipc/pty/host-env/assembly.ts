@@ -1,3 +1,4 @@
+import { resolveCodexShellLaunchPreflightCommand } from '../../../pty/shell-startup/codex-shell-launch-preflight'
 import { applyClaudeAgentViewEnv, stripInheritedClaudePluginDir } from './claude-agent-view'
 import { resolveSetupAgentSequenceLaunchCommand } from '../../../../shared/agent-launch/startup/setup-agent-sequencing'
 import {
@@ -23,7 +24,7 @@ import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-a
 import type { BuildPtyHostEnvOptions } from './types'
 import { applyPtyCodexHome } from './codex-home'
 import {
-  clearPiAgentShadowEnv,
+  clearPiAgentShadows,
   exposePiManagedExtensionEnv,
   isMimoLaunchCommand,
   resolveMimocodeSourceConfigDir,
@@ -179,9 +180,7 @@ export function buildPtyHostEnv(
 
   // Preserve the user's Pi config/session root; install only Orca-owned extension files.
   if (process.env.ORCA_SLIM_SERVER === '1') {
-    clearPiAgentShadowEnv(baseEnv, 'pi')
-    clearPiAgentShadowEnv(baseEnv, 'omp')
-    clearPiAgentShadowEnv(baseEnv, 'prime-agent')
+    clearPiAgentShadows(baseEnv)
     restoreOrStripOverlayEnv(baseEnv, {
       primary: 'OPENCODE_CONFIG_DIR',
       overlay: 'ORCA_OPENCODE_CONFIG_DIR',
@@ -189,9 +188,7 @@ export function buildPtyHostEnv(
       preserveExplicitPrimary: true
     })
   } else if (opts.agentStatusHooksEnabled) {
-    clearPiAgentShadowEnv(baseEnv, 'pi')
-    clearPiAgentShadowEnv(baseEnv, 'omp')
-    clearPiAgentShadowEnv(baseEnv, 'prime-agent')
+    clearPiAgentShadows(baseEnv)
     // Bare shells must not create agent homes; use existing Pi/OMP directories or userData for OMP status (#10196).
     if (shouldInstallPiExtensions && piAgentKind === 'pi') {
       const piEnv = piTitlebarExtensionService.buildPtyEnv(id, preexistingPiAgentDir, 'pi', {
@@ -270,7 +267,18 @@ export function buildPtyHostEnv(
     }
   }
 
-  applyPtyCodexHome(baseEnv, opts)
+  const preflightCommand =
+    !opts.skipCodexHomeEnv && opts.selectedCodexHomePath
+      ? resolveCodexShellLaunchPreflightCommand({
+          hooksEnabled:
+            opts.agentStatusHooksEnabled && isTuiAgentEnabled('codex', opts.disabledTuiAgents),
+          isPackaged: opts.isPackaged,
+          isWsl: opts.isWsl,
+          managedHomePath: opts.selectedCodexHomePath,
+          resourcesPath: opts.resourcesPath
+        })
+      : null
+  applyPtyCodexHome(baseEnv, opts, preflightCommand)
 
   if (!opts.isWsl) {
     // Native panes may run Codex later by typing it; recheck hooks against any updated Codex install.

@@ -193,3 +193,9 @@ export function resolveOpenCodeSourceConfigDir(
 
   return configDir ?? readSessionShellStartupEnvVar('OPENCODE_CONFIG_DIR', baseEnv)
 }
+
+export function clearPiAgentShadows(baseEnv: Record<string, string>): void {
+  clearPiAgentShadowEnv(baseEnv, 'pi')
+  clearPiAgentShadowEnv(baseEnv, 'omp')
+  clearPiAgentShadowEnv(baseEnv, 'prime-agent')
+}
