@@ -1,6 +1,8 @@
 // Shared renderer IPC/install contract; keep one protocol version for server and per-agent services.
 
-export const AGENT_HOOK_TARGETS = [
+import { SERVER_AGENTS } from '../../agent-launch/catalog/server-agents'
+
+const allHookTargets = [
   'claude',
   'openclaude',
   'codex',
@@ -25,7 +27,9 @@ export const AGENT_HOOK_TARGETS = [
   'jcode',
   'kiro'
 ] as const
-export type AgentHookTarget = (typeof AGENT_HOOK_TARGETS)[number]
+export type AgentHookTarget = (typeof allHookTargets)[number]
+export const AGENT_HOOK_TARGETS: readonly AgentHookTarget[] =
+  process.env.ORCA_SLIM_SERVER === '1' ? SERVER_AGENTS : allHookTargets
 
 export type AgentHookInstallState = 'installed' | 'not_installed' | 'partial' | 'error' | 'skipped'
 
