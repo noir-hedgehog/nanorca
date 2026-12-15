@@ -1,4 +1,5 @@
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { pairedEnvironmentIdFor } from '../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { AgentSessionAssociationObservation } from '../../../shared/agent-session/view/agent-session-status-snapshot-fold'
 import { getRuntimeEnvironmentTransportGeneration } from '../runtime-environments/connections/runtime-environment-transport-generation'
 
@@ -105,7 +106,10 @@ export async function captureRuntimeAiVaultProjectionDependency(
     await Promise.all(
       hosts.map(async (environmentId) => {
         const path = getUserDataPath?.()
-        const environment = path ? await resolveEnvironment(path, environmentId) : undefined
+        // A relayed WSL host's identity is its paired machine's pairing; the host key stays its own id.
+        const environment = path
+          ? await resolveEnvironment(path, pairedEnvironmentIdFor(environmentId))
+          : undefined
         return [
           environmentId,
           JSON.stringify([

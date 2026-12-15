@@ -37,6 +37,12 @@ export function parseRelayedWslHostEnvironmentId(
   }
 }
 
+/** The saved environment a call to this id resolves and is fenced on. A relayed WSL host has no
+ *  entry of its own on this client: only its paired machine's, whose pairing its calls check. */
+export function pairedEnvironmentIdFor(environmentId: string): string {
+  return parseRelayedWslHostEnvironmentId(environmentId)?.pairedEnvironmentId ?? environmentId
+}
+
 /** The envelope's executionHost the paired machine relays on: its own id for the WSL host. */
 export function relayedWslExecutionHost(target: RelayedWslHostTarget): `runtime:${string}` {
   return `runtime:${encodeURIComponent(target.hostEnvironmentId)}`
