@@ -168,6 +168,10 @@ export function patchPackagedProcessPath(): void {
       )
     }
 
+    if (process.platform === 'darwin' && process.env.ORCA_SLIM_DESKTOP === '1') {
+      appendPaths.push('/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin')
+    }
+
     if (process.platform === 'darwin' && existsSync('/opt/local/bin/port')) {
       // MacPorts is rare, so gate on default-prefix `port`; last so it only fills gaps, never re-ranks seeded dirs.
       appendPaths.push('/opt/local/bin', '/opt/local/sbin')
@@ -253,6 +257,9 @@ export function configureOrcaUserDataPathEnv(): void {
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return false
+  }
   // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
   return true
 }

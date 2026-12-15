@@ -232,8 +232,9 @@ export function getGeneralPaneSearchEntries(
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
     ...getGeneralEditorSearchEntries(),
-    ...getGeneralCliSearchEntries(),
-    ...getGeneralUpdateSearchEntries(),
+    ...(process.env.ORCA_SLIM_DESKTOP === '1'
+      ? []
+      : [...getGeneralCliSearchEntries(), ...getGeneralUpdateSearchEntries()]),
     ...getGeneralSupportSearchEntries()
   ]
 }
@@ -246,7 +247,7 @@ export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() => [
   ...(['folder', 'worktrees', 'open-in', 'editor'] as const).map((page) => ({
     title: getGeneralSubPageTitle(page, translate)
   })),
-  ...getGeneralUpdatesHeadingSearchEntries()
+  ...(process.env.ORCA_SLIM_DESKTOP === '1' ? [] : getGeneralUpdatesHeadingSearchEntries())
 ])
 
 /** The card's own name and its old About name; a match on these shows every update row. */

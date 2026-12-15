@@ -51,6 +51,9 @@ export async function autoUpdateManagedOrcadEnvironment(
     onUpdating: () => void
   }
 ): Promise<ManagedOrcadAutoUpdateOutcome> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return { outcome: 'skipped', reason: 'no-template' }
+  }
   return await withManagedOrcadLifecycle(userDataPath, args.environmentId, async (managed) => {
     // Restarting during migration would race cutover staging.
     if (findIncompleteManagedOrcadMigration(userDataPath, managed.environment.id)) {

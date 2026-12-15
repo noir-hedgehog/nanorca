@@ -140,6 +140,9 @@ export async function installManagedAgentHooks(
   settings: ManagedHookSettings = null,
   options: InstallOptions = {}
 ): Promise<AgentHookInstallStatus[]> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return []
+  }
   await refreshExistingManagedScripts(options)
   const installers = selectedInstallers(options)
   const disabled = new Set(normalizeDisabledTuiAgents(settings?.disabledTuiAgents))
@@ -210,6 +213,9 @@ export async function installManagedAgentHooks(
 export async function removeManagedAgentHooks(
   options: RemoveOptions = {}
 ): Promise<AgentHookInstallStatus[]> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return []
+  }
   const allowed = options.agents ? new Set(options.agents) : null
   const results: AgentHookInstallStatus[] = []
   for (const [agent, remove] of MANAGED_AGENT_HOOK_REMOVERS) {
@@ -228,6 +234,9 @@ export async function removeManagedAgentHooks(
 export async function removeManagedAgentHooksAsync(
   options: RemoveOptions = {}
 ): Promise<AgentHookInstallStatus[]> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return []
+  }
   const allowed = options.agents ? new Set(options.agents) : null
   return await Promise.all(
     MANAGED_AGENT_HOOK_ASYNC_REMOVERS.filter(

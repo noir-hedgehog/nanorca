@@ -100,6 +100,10 @@ function startProcessCrashObservers(): void {
 }
 
 function startThemeAndSpeech(store: Store, fallbackMs: number): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    nativeTheme.themeSource = store.getSettings().theme ?? 'system'
+    return
+  }
   // Load the dictation model after first paint only when voice dictation is enabled.
   runAfterFirstWindowShown(() => {
     let warmupStarted = false

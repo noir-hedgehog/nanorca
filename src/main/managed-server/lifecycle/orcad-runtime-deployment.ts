@@ -58,6 +58,9 @@ export async function createManagedOrcadEnvironment(
     migration?: boolean
   }
 ): Promise<OrcadManagedDeployResult> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    throw new Error('Orca Slim connects to existing servers only. Pair with a running server.')
+  }
   return runTargetLifecycle(args.sshTargetId, async () => {
     const { connectionManager, targetStore, claims } = requireManagedOrcadInfrastructure()
     const environmentId =

@@ -210,16 +210,17 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   )
 
   const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
-  const dictation = (
-    <NativeChatDictationButton
-      disabled={dictationDisabled}
-      isDictating={isDictating}
-      isHoldMode={isDictationHoldMode}
-      onToggle={onDictationToggle}
-      onHoldStart={onDictationHoldStart}
-      onHoldEnd={onDictationHoldEnd}
-    />
-  )
+  const dictation =
+    process.env.ORCA_SLIM_DESKTOP === '1' ? null : (
+      <NativeChatDictationButton
+        disabled={dictationDisabled}
+        isDictating={isDictating}
+        isHoldMode={isDictationHoldMode}
+        onToggle={onDictationToggle}
+        onHoldStart={onDictationHoldStart}
+        onHoldEnd={onDictationHoldEnd}
+      />
+    )
   if (launchPrompt) {
     return (
       <div className="flex w-full items-center justify-between text-muted-foreground">
@@ -297,7 +298,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
           }
         ]
       : []),
-    { id: 'dictation', priority: 2, content: dictation },
+    ...(dictation ? [{ id: 'dictation', priority: 2, content: dictation }] : []),
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
       : []),

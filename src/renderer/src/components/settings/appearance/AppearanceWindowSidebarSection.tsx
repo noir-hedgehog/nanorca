@@ -257,22 +257,27 @@ export function AppearanceWindowSidebarSection({
                 </SearchableSetting>
               ) : null}
 
-              <SearchableSetting
-                title={t('auto.components.settings.AppearancePane.e0f9902e18', 'Show tasks button')}
-                description={sidebarEntries[0]?.description}
-                keywords={sidebarEntries[0]?.keywords}
-              >
-                <SettingsSwitchRow
-                  label={t(
+              {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+                <SearchableSetting
+                  title={t(
                     'auto.components.settings.AppearancePane.e0f9902e18',
                     'Show tasks button'
                   )}
-                  checked={settings.showTasksButton !== false}
-                  onChange={() =>
-                    updateSettings({ showTasksButton: !(settings.showTasksButton !== false) })
-                  }
-                />
-              </SearchableSetting>
+                  description={sidebarEntries[0]?.description}
+                  keywords={sidebarEntries[0]?.keywords}
+                >
+                  <SettingsSwitchRow
+                    label={t(
+                      'auto.components.settings.AppearancePane.e0f9902e18',
+                      'Show tasks button'
+                    )}
+                    checked={settings.showTasksButton !== false}
+                    onChange={() =>
+                      updateSettings({ showTasksButton: !(settings.showTasksButton !== false) })
+                    }
+                  />
+                </SearchableSetting>
+              )}
 
               <SearchableSetting
                 title={t(

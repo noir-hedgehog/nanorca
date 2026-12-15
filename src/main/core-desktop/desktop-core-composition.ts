@@ -138,6 +138,9 @@ function startBrowserAutomation(
   native: DesktopCoreNative,
   userDataPath: string
 ): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   runtime.setAgentBrowserBridgeLoader(() =>
     native.createAgentBrowserBridge((worktreeId) =>
       runtime.notifyMobileSessionTabsChanged(worktreeId)
@@ -249,10 +252,13 @@ export async function composeDesktopCore(
     startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
   })
   // Grok's, Cursor's and Droid's own MCP files follow the host list.
-  void providerMaintenanceReady.then(async () => {
-    const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
-    deps.registerCleanup(startMcpAgentFileSync())
-  })
+  if (process.env.ORCA_SLIM_DESKTOP !== '1') {
+    void providerMaintenanceReady.then(async () => {
+      const { startMcpAgentFileSync } =
+        await import('../mcp-servers/agent-files/mcp-agent-file-sync')
+      deps.registerCleanup(startMcpAgentFileSync())
+    })
+  }
   if (process.platform === 'linux') {
     void providerMaintenanceReady
       .then(() => (native.isQuitting() ? null : import('../theme/external-palette-watcher')))

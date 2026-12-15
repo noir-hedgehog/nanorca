@@ -118,7 +118,7 @@ export abstract class CodexRuntimeHomeRouting extends CodexRuntimeHomeManagedHom
   isHostSystemDefaultRealHomeSelected(launchEnv?: NodeJS.ProcessEnv): boolean {
     return (
       normalizeCodexRuntimeSelection(this.store.getSettings()).host === null &&
-      !hasCustomCodexHomeOverrideForLaunch(launchEnv)
+      (process.env.ORCA_SLIM_DESKTOP === '1' || !hasCustomCodexHomeOverrideForLaunch(launchEnv))
     )
   }
 

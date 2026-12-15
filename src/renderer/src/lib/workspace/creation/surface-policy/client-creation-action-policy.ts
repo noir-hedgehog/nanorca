@@ -82,6 +82,12 @@ export function resolveClientCreationActionPolicy(args: {
   /** The runtime is another person's shared workspace host, reached as a collaborator. */
   sharedWorkspaceHost?: boolean
 }): ClientCreationActionPolicy {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return {
+      'managed-browser': { state: 'hidden', reason: getRuntimeBrowserUnavailableMessage() },
+      'mobile-emulator': { state: 'hidden', reason: getMobileEmulatorUnavailableMessage() }
+    }
+  }
   const browserStreamingAvailable = args.runtimeStatus?.capabilities?.includes(
     BROWSER_SCREENCAST_RUNTIME_CAPABILITY
   )

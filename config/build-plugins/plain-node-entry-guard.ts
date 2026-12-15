@@ -1,3 +1,4 @@
+import { includeDesktopEntry } from './slim-desktop'
 import { WORKER_THREAD_ENTRY_NAMES } from './worker-thread-entry-names'
 import { spawn } from 'node:child_process'
 import { isBuiltin } from 'node:module'
@@ -33,10 +34,9 @@ const PLAIN_NODE_ENTRY_NAMES = [
   ...CLI_MAIN_ENTRY_NAMES
 ] as const
 
-export const GUARDED_ENTRY_NAMES = [
-  ...PLAIN_NODE_ENTRY_NAMES,
-  ...WORKER_THREAD_ENTRY_NAMES
-] as const
+export const GUARDED_ENTRY_NAMES = [...PLAIN_NODE_ENTRY_NAMES, ...WORKER_THREAD_ENTRY_NAMES].filter(
+  includeDesktopEntry
+)
 
 type EntryRuntime = 'plain-Node process' | 'worker thread'
 

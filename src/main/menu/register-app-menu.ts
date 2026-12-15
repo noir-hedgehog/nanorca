@@ -122,7 +122,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     label: options.appMenuLabel ?? app.name,
     submenu: [
       labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
+      ...(process.env.ORCA_SLIM_DESKTOP === '1' ? [] : [checkForUpdatesItem]),
       settingsItem,
       { type: 'separator' },
       labeledAppMenuRole('services', 'menu.services', 'Services'),
@@ -213,6 +213,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       },
       { type: 'separator' },
       {
+        visible: process.env.ORCA_SLIM_DESKTOP !== '1',
         label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
         type: 'checkbox',
         checked: appearance.showTasksButton,
@@ -282,9 +283,9 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     label: translateMain('menu.help', 'Help'),
     submenu: [
       crashReportItem,
-      { type: 'separator' },
-      featureTourItem,
-      setupGuideItem,
+      ...(process.env.ORCA_SLIM_DESKTOP === '1'
+        ? []
+        : [{ type: 'separator' as const }, featureTourItem, setupGuideItem]),
       ...(isMac
         ? []
         : ([

@@ -46,6 +46,14 @@ export function resolveAutomaticUpdateMode(
   return normalizeAutomaticUpdateMode(settings?.automaticUpdateMode, settings?.automaticUpdates)
 }
 
+export const SLIM_UPDATE_SETTINGS = {
+  automaticUpdateMode: 'off',
+  automaticUpdates: false,
+  checkAgentCliUpdates: false,
+  agentCliUpdateMode: 'off',
+  agentCliAutoUpdatePromptSeen: true
+} as const
+
 export function automaticUpdateSettingsForMode(mode: AutomaticUpdateMode): {
   automaticUpdateMode: AutomaticUpdateMode
   automaticUpdates: boolean

@@ -27,6 +27,9 @@ export async function initializeBrowserExtensionSupportIfEnabled(options: {
   enabled: boolean
   savedBrowserTabs?: SavedBrowserTabsSource
 }): Promise<void> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   if (options.enabled) {
     const { initializeBrowserExtensionSupport } = await import('./browser-extension-startup')
     initializeBrowserExtensionSupport(options)

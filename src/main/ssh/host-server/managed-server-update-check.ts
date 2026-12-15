@@ -35,6 +35,9 @@ export async function checkManagedServerUpdate(
   deps: ManagedServerUpdateDeps,
   onUpdating: () => void
 ): Promise<HostServerUpdateOnConnect> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return { note: undefined, reason: 'connected', recorded: false }
+  }
   let result: ManagedOrcadAutoUpdateOutcome
   try {
     result = await deps.autoUpdate(environmentId, {

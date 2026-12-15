@@ -27,6 +27,12 @@ export function resolveProviderUsagePolicy(
   ui: UsagePolicyUI | undefined,
   context: ProviderUsagePolicyContext
 ): ProviderUsagePolicy {
+  if (
+    process.env.ORCA_SLIM_DESKTOP === '1' &&
+    !['codex', 'cursor', 'deepseek'].includes(provider)
+  ) {
+    return 'disabled'
+  }
   const statusBarVisible = ui?.statusBarVisible !== false
   const statusBarItems = ui?.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
   const statusBarItemShown = statusBarItems.includes(provider)

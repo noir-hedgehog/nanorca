@@ -137,7 +137,7 @@ const SidebarNav = React.memo(function SidebarNav() {
           ))}
         </span>
       </button>
-      <SetupGuideSidebarEntry />
+      {process.env.ORCA_SLIM_DESKTOP !== '1' && <SetupGuideSidebarEntry />}
       {appRailVisible ? null : (
         <React.Suspense fallback={null}>
           <LazySidebarTaskNavButton />

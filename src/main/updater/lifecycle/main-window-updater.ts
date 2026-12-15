@@ -179,6 +179,9 @@ export function setupHeadlessServeAutoUpdater(
   runtime: Pick<OrcaRuntimeService, 'getAgentStatusSnapshotFn'>,
   options: UpdaterSetupHooks
 ): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   setImmediate(() => {
     void setupAutoUpdaterWithAppProxy(null, nativeSettings, {
       ...options,
@@ -201,6 +204,9 @@ export function scheduleMainWindowAutoUpdaterSetup(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   // Cold Windows/Defender makes electron-updater require slow (#7225); defer past paint, with a timer for crash-looping renderers.
   let updaterSetupFallback: ReturnType<typeof setTimeout> | null = null
   let updaterSetupAfterPaint: ReturnType<typeof setTimeout> | null = null

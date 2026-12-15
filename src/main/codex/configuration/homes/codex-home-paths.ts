@@ -81,7 +81,8 @@ export function getOrcaUserDataPath(): string {
   }
   // Offline CLI hooks run outside Electron and must resolve the same userData path.
   if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'orca')
+    const name = process.env.ORCA_SLIM_DESKTOP === '1' ? 'orca-slim' : 'orca'
+    return join(homedir(), 'Library', 'Application Support', name)
   }
   if (process.platform === 'win32') {
     return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')

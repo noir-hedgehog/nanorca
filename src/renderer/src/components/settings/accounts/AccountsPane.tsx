@@ -146,7 +146,9 @@ export function AccountsPane({
     settings,
     updateSettingsOrThrow
   })
-  const claudeSectionShown = matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
+  const claudeSectionShown =
+    process.env.ORCA_SLIM_DESKTOP !== '1' &&
+    matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
   const codexSectionShown = matchesSettingsSearch(searchQuery, getAccountsCodexSearchEntries())
   const { claudeAccountUsage, codexAccountUsage } = useObservedAccountUsage({
     isRemoteAccountScope,

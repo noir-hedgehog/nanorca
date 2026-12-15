@@ -31,6 +31,9 @@ export class ClaudeRuntimeAuthService {
   ) {
     const args = { getSettings: () => store.getSettings(), dataRoot: this.dataRoot }
     this.router = new ClaudeProfileRouter(args)
+    if (process.env.ORCA_SLIM_DESKTOP === '1') {
+      return
+    }
     installClaudeProfileRouter(this.router)
     installClaudeObservedConfigDirs(
       new ClaudeObservedConfigDirs(join(this.dataRoot, 'claude-observed-config-dirs.json'), () =>

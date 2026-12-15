@@ -6,6 +6,9 @@ import { installLinuxBareOrcaDispatcher } from '../../cli/launchers/linux-bare-o
 
 /** Headless serve has no renderer to run the normal cli:install flow, so it registers here. */
 export async function registerCliForHeadlessServe(): Promise<void> {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   // Windows registry PATH installation cannot fix this server's existing child environments.
   if (process.platform !== 'darwin' && process.platform !== 'linux') {
     return

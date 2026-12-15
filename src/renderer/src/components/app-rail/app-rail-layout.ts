@@ -27,15 +27,10 @@ export function selectAppRailWidth(state: AppRailSettingsState): number {
 }
 
 /** Pages that live on the rail below Workspaces, in this order. With the rail on, each fills the page and hides the list. */
-export const APP_RAIL_DESTINATION_IDS = [
-  'tasks',
-  'automations',
-  'artifacts',
-  'skills',
-  'plugins',
-  'mobile'
-] as const
-export type AppRailDestinationId = (typeof APP_RAIL_DESTINATION_IDS)[number]
+const DESTINATIONS = ['tasks', 'automations', 'artifacts', 'skills', 'plugins', 'mobile'] as const
+export type AppRailDestinationId = (typeof DESTINATIONS)[number]
+export const APP_RAIL_DESTINATION_IDS: readonly AppRailDestinationId[] =
+  process.env.ORCA_SLIM_DESKTOP === '1' ? ['automations', 'skills', 'mobile'] : DESTINATIONS
 
 type AppRailPageState = AppRailSettingsState & Pick<UISlice, 'activeView'>
 

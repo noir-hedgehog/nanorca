@@ -232,7 +232,7 @@ export function ChatModeTerminalTip() {
           className="z-[110] w-auto"
         >
           <div className="flex flex-col gap-2.5">
-            <TerminalLaunchDemo />
+            {process.env.ORCA_SLIM_DESKTOP !== '1' && <TerminalLaunchDemo />}
             <p className="max-w-[300px] text-xs leading-relaxed text-muted-foreground">
               <Trans
                 i18n={i18n}

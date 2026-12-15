@@ -62,10 +62,16 @@ export function installRemoteServerUpdate(
 }
 
 export function checkForUpdates(): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   updater.checkForUpdates()
 }
 
 export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   updater.checkForUpdatesFromMenu(options)
 }
 
@@ -74,10 +80,16 @@ export function applyAutomaticUpdatesSetting(): void {
 }
 
 export function downloadUpdate(): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   updater.downloadUpdate()
 }
 
 export function quitAndInstall(): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   updater.quitAndInstall('manual')
 }
 

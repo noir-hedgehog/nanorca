@@ -1,3 +1,4 @@
+import { SLIM_UPDATE_SETTINGS } from '../updater/automatic-update-mode'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import { DEFAULT_LINK_OPENING_SETTINGS } from './default-link-opening-settings'
@@ -39,7 +40,9 @@ export function buildDefaultSettings(args: {
   notifications: NotificationSettings
   voice: VoiceSettings
 }): GlobalSettings {
+  const slim = process.env.ORCA_SLIM_DESKTOP === '1'
   return {
+    ...(slim ? SLIM_UPDATE_SETTINGS : {}),
     workspaceDir: args.workspaceDir,
     worktreeVisibilityDefaults: { external: 'hide' },
     workspaceCleanupPolicy: getDefaultWorkspaceCleanupRules(),
@@ -152,14 +155,14 @@ export function buildDefaultSettings(args: {
     nodeDistMirrorUrl: '',
     electronHttp1CompatibilityMode: false,
     ...DEFAULT_LINK_OPENING_SETTINGS,
-    browserExtensionsEnabled: true,
+    browserExtensionsEnabled: !slim,
     agentDefaultSurface: 'terminal',
     nativeChatResumeWorkOnRestart: true,
     nativeChatAutoContinueAfterUsageLimit: true,
     nativeChatAutoContinueAfterUsageLimitDefaultedOn: true,
     nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
     nativeChatIdleCompaction: true,
-    nativeChatInlineVisuals: true,
+    nativeChatInlineVisuals: !slim,
     nativeChatLinkPreviews: true,
     nativeChatOpenedPullRequests: true,
     nativeChatScrollToLatestOnSend: true,
@@ -168,7 +171,7 @@ export function buildDefaultSettings(args: {
     nativeChatShellEnvironmentVariables: [],
     nativeChatSessionOptions: {},
     // New chats of agents on their own settings; others start in their agent permission.
-    nativeChatPermissionMode: 'full-access',
+    nativeChatPermissionMode: slim ? 'ask' : 'full-access',
     openInApplications: [...DEFAULT_OPEN_IN_APPLICATIONS],
     rightSidebarOpenByDefault: true,
     showGitIgnoredFiles: true,
@@ -179,11 +182,11 @@ export function buildDefaultSettings(args: {
     prAutoRefresh: 'default',
     showTitlebarAppName: true,
     linuxTilingWindowMode: false,
-    showTasksButton: true,
+    showTasksButton: !slim,
     showAutomationsButton: true,
-    artifactsEnabled: true,
+    artifactsEnabled: !slim,
     // New profiles only; stored profiles without the key load as false (normalizeLoadedGlobalSettings).
-    artifactSharingEnabled: true,
+    artifactSharingEnabled: !slim,
     agentSkillSharingEnabled: false,
     nestedWorkerMaxDepth: NESTED_WORKER_MAX_DEPTH_DEFAULT,
     nestedWorkerMaxDepthDefaultedToFour: true,
@@ -200,7 +203,7 @@ export function buildDefaultSettings(args: {
     terminalShortcutPolicy: 'orca-first',
     floatingTerminalEnabled: false,
     browserClientHostedRemoteEnabled: true,
-    antigravityServerAutoUpdateEnabled: true,
+    antigravityServerAutoUpdateEnabled: !slim,
     floatingTerminalDefaultedForAllUsers: true,
     floatingTerminalCwd: '~',
     floatingTerminalTrustedCwds: [],
@@ -230,7 +233,7 @@ export function buildDefaultSettings(args: {
     terminalHiddenWorktreeRetentionBudget: true,
     browserGuestWorktreeRetentionBudget: true,
     browserMemorySaverHours: DEFAULT_BROWSER_MEMORY_SAVER_HOURS,
-    agentBrowserUseEnabled: true,
+    agentBrowserUseEnabled: !slim,
     giteaApiBaseUrl: null,
     terminalMainSideEffectAuthority: true,
     terminalHiddenDeliveryGate: true,
@@ -238,7 +241,7 @@ export function buildDefaultSettings(args: {
     terminalHiddenOutputTailReplay: true,
     defaultTuiAgent: null,
     disabledTuiAgents: [...DEFAULT_DISABLED_TUI_AGENTS],
-    pluginSystemEnabled: true,
+    pluginSystemEnabled: !slim,
     pluginSystemDefaultedOn: true,
     disabledPlugins: [],
     pluginConsents: {},
@@ -274,11 +277,11 @@ export function buildDefaultSettings(args: {
     agentLaunchChoices: {},
     agentDefaultEnv: {},
     agentYoloDefaultsMigrated: true,
-    agentPermissionDefault: 'full-access',
+    agentPermissionDefault: slim ? 'ask' : 'full-access',
     agentPermissionOverrides: {},
-    agentStatusHooksEnabled: true,
+    agentStatusHooksEnabled: !slim,
     claudeSubagentNavigationEnabled: true,
-    agentWorkspaceTrustEnabled: true,
+    agentWorkspaceTrustEnabled: !slim,
     agentWorkspaceTrustExistingReposMigrated: true,
     codexTerminalServerIsolation: true,
     codexSharedServerWarning: true,

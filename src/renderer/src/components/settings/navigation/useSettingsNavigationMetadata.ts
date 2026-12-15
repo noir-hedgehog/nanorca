@@ -148,7 +148,26 @@ export function buildSettingsNavigationMetadata(
     // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ]
+  ].filter(
+    (section) =>
+      process.env.ORCA_SLIM_DESKTOP !== '1' ||
+      ![
+        'browser',
+        'mobile-emulator',
+        'voice',
+        'computer-use',
+        'orchestration',
+        'plugins',
+        'linear',
+        'tasks',
+        'setup-guide',
+        'stats',
+        'experimental',
+        'dev',
+        'share-skills',
+        'artifacts'
+      ].includes(section.id)
+  )
 }
 
 const NO_SETTINGS_NAV_SECTIONS: SettingsNavSection[] = []

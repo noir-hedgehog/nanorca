@@ -1,3 +1,4 @@
+import { includeDesktopEntry } from './slim-desktop'
 import type { Plugin, Rollup } from 'vite'
 import {
   LIGHTWEIGHT_WORKER_ENTRY_NAMES,
@@ -73,7 +74,7 @@ function assertGuardedEntryNamesAreInputs(input: NormalizedInputOptions['input']
     ...ZOD_LIGHT_WORKER_ENTRY_NAMES,
     ...ZOD_ISOLATED_WORKER_ENTRY_NAMES,
     ...Object.keys(PACKED_WORKER_CLOSURE_BUDGETS)
-  ].filter((name) => !inputNames.has(name))
+  ].filter((name) => includeDesktopEntry(name) && !inputNames.has(name))
   if (missing.length > 0) {
     throw new Error(
       `[main-chunk-budget-guard] guarded entry ${missing.map((n) => `"${n}"`).join(', ')} ` +

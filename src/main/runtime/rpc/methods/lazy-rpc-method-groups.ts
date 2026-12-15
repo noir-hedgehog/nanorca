@@ -13,22 +13,26 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   ...LAZY_HOST_RPC_METHOD_GROUPS,
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
-  group(['plugins.'], async () => {
-    const [a, b, c, d, e] = await Promise.all([
-      import('./plugins/plugins'),
-      import('./plugins/plugin-view'),
-      import('./plugins/plugin-dev-emit'),
-      import('./plugins/plugin-dev-request'),
-      import('./plugins/plugin-install-methods')
-    ])
-    return [
-      ...a.PLUGIN_METHODS,
-      ...b.PLUGIN_VIEW_METHODS,
-      ...c.PLUGIN_DEV_EMIT_METHODS,
-      ...d.PLUGIN_DEV_REQUEST_METHODS,
-      ...e.PLUGIN_INSTALL_METHODS
-    ]
-  }),
+  ...(process.env.ORCA_SLIM_DESKTOP === '1'
+    ? []
+    : [
+        group(['plugins.'], async () => {
+          const [a, b, c, d, e] = await Promise.all([
+            import('./plugins/plugins'),
+            import('./plugins/plugin-view'),
+            import('./plugins/plugin-dev-emit'),
+            import('./plugins/plugin-dev-request'),
+            import('./plugins/plugin-install-methods')
+          ])
+          return [
+            ...a.PLUGIN_METHODS,
+            ...b.PLUGIN_VIEW_METHODS,
+            ...c.PLUGIN_DEV_EMIT_METHODS,
+            ...d.PLUGIN_DEV_REQUEST_METHODS,
+            ...e.PLUGIN_INSTALL_METHODS
+          ]
+        })
+      ]),
   group(['updater.'], async () => (await import('./updater/updater')).UPDATER_METHODS),
   group(['aiVault.'], async () => (await import('./history/ai-vault')).AI_VAULT_METHODS),
   group(['preflight.'], async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS),

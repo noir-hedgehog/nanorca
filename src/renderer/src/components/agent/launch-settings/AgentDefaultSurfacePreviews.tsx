@@ -24,6 +24,7 @@ import { cn } from '@/lib/class-names'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
 // The tip's chat miniature, finished and denser so it fits a tile; nothing here animates.
+const slim = process.env.ORCA_SLIM_DESKTOP === '1'
 const CHAT_SCALE: CSSProperties & { '--chat-font-size': string } = { '--chat-font-size': '10px' }
 
 /** One tab in the real tab bar's active style, then its "+" button. */
@@ -51,7 +52,7 @@ function MiniWindow({
           )}
         >
           <span className="mr-1.5 flex shrink-0">
-            <AgentIcon agent="claude" size={12} />
+            <AgentIcon agent={slim ? 'codex' : 'claude'} size={12} />
           </span>
           <span className="mr-1.5 min-w-0 truncate">{title}</span>
           <X className="size-2.5 shrink-0 text-muted-foreground" />
@@ -120,7 +121,7 @@ export function ChatSurfacePreview(): JSX.Element {
               </span>
               <span className="flex-1" />
               <span className="flex shrink-0 items-center gap-[3px] px-[3px]">
-                {CHAT_DEMO_MODEL}
+                {slim ? t('auto.lib.agent.catalog.760bc6883d', 'Codex') : CHAT_DEMO_MODEL}
                 <ChevronDown className="size-[9px]" />
               </span>
               <span className="flex size-[17px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-50">
@@ -202,7 +203,13 @@ export function TerminalSurfacePreview({ settings }: { settings: GlobalSettings 
   const dim = { color: theme?.brightBlack ?? '#8b9099' }
   const reply = copy.reply.map((token) => token.text).join('')
   return (
-    <MiniWindow title="Claude">
+    <MiniWindow
+      title={
+        slim
+          ? t('auto.lib.agent.catalog.760bc6883d', 'Codex')
+          : t('auto.lib.agent.catalog.0708ed89f1', 'Claude')
+      }
+    >
       <div
         className="flex min-h-0 flex-1 flex-col gap-2.5 px-3 pt-2.5 pb-3 text-[10px] leading-[15px] whitespace-nowrap"
         style={{
@@ -212,11 +219,16 @@ export function TerminalSurfacePreview({ settings }: { settings: GlobalSettings 
         }}
       >
         <div className="flex items-center gap-2.5">
-          <Mascot />
+          {slim ? <AgentIcon agent="codex" size={18} /> : <Mascot />}
           <div className="min-w-0">
-            <div className="truncate font-bold">Claude Code</div>
+            <div className="truncate font-bold">
+              {slim
+                ? t('auto.lib.agent.catalog.760bc6883d', 'Codex')
+                : t('bots.new.agentClaude', 'Claude Code')}
+            </div>
             <div className="truncate" style={dim}>
-              {CHAT_DEMO_MODEL} · ~/projects/acme-web
+              {slim ? t('auto.lib.agent.catalog.760bc6883d', 'Codex') : CHAT_DEMO_MODEL} ·
+              ~/projects/acme-web
             </div>
           </div>
         </div>

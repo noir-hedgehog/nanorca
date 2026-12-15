@@ -120,6 +120,13 @@ function checkLines({
 export function buildDispatchPreamble(params: PreambleParams): string {
   // Dev agents must reach the dev socket through orca-dev.
   const cli = params.devMode ? 'orca-dev' : (params.cliCommand ?? 'orca')
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    const completion = `${cli} orchestration send --from ${params.workerHandle} --type worker_done --subject "<subject>" --body "<result>" --task-id ${params.taskId} --dispatch-id ${params.dispatchId} --outcome succeeded`
+    const drift = params.baseDrift?.behind ? buildDriftSection(params.baseDrift) : ''
+    return [dispatchIdentityLines(params), completion, drift, '=== TASK ===', params.taskSpec]
+      .filter(Boolean)
+      .join('\n')
+  }
   const chat = isSessionHandle(params.workerHandle)
   const surface = chat ? 'chat' : 'terminal'
   const postDoneInstructions = buildPostWorkerDoneInstructions({

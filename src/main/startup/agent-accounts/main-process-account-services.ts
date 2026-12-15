@@ -70,19 +70,25 @@ export async function initializeMainProcessAccountServices(
     const { OrcaServerSignIn } = await import('../../orca-profiles/orca-server-sign-in')
     return new OrcaServerSignIn({ account: orcaAccount })
   })
-  installGoogleConnect(async () => {
-    const { GoogleConnect } = await import('../../google/google-connect')
-    return new GoogleConnect({ openBrowser: openExternal })
-  })
+  if (process.env.ORCA_SLIM_DESKTOP !== '1') {
+    installGoogleConnect(async () => {
+      const { GoogleConnect } = await import('../../google/google-connect')
+      return new GoogleConnect({ openBrowser: openExternal })
+    })
+  }
   setBotToolSignInBrowser(openExternal)
   // Defer shared-home migration; compatibility launches re-arm non-destructive scans for new rollouts (#4444, #8612, #12480).
-  core.codexSessionMigration.scheduleInitialRun()
+  if (process.env.ORCA_SLIM_DESKTOP !== '1') {
+    core.codexSessionMigration.scheduleInitialRun()
+  }
   installProviderAccountCatalogWarmup(store)
-  await store.migrateLegacyOpenCodeGoApiKey({
-    has: hasOpenCodeGoApiKey,
-    read: readOpenCodeGoApiKey,
-    save: saveOpenCodeGoApiKey
-  })
+  if (process.env.ORCA_SLIM_DESKTOP !== '1') {
+    await store.migrateLegacyOpenCodeGoApiKey({
+      has: hasOpenCodeGoApiKey,
+      read: readOpenCodeGoApiKey,
+      save: saveOpenCodeGoApiKey
+    })
+  }
   core.keybindings = new KeybindingService({
     homePath,
     getLegacyOverrides: () => store.getSettings().keybindings,

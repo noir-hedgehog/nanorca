@@ -96,7 +96,9 @@ export function AgentsPane({
           updateSettings={updateSettings}
           hostScope={hostScope}
         />
-        {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
+        {process.env.ORCA_SLIM_DESKTOP !== '1' &&
+        showDeleteAgentHistory &&
+        !isPairedWebClientWindow() ? (
           <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
         ) : null}
       </SettingsGroup>
@@ -114,19 +116,24 @@ export function AgentsPane({
           wslDistros={wslDistros}
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
-        <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
-        <AgentCliUpdateCheckSetting settings={settings} />
-        <SettingsSwitchRow
-          label={getClaudeSubagentNavigationTitle(t)}
-          description={getClaudeSubagentNavigationDescription(t)}
-          checked={settings.claudeSubagentNavigationEnabled !== false}
-          onChange={() =>
-            updateSettings({
-              claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
-            })
-          }
-          ariaLabel={getClaudeSubagentNavigationTitle(t)}
-        />
+        {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+          <>
+            <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
+            <AgentCliUpdateCheckSetting settings={settings} />
+            <SettingsSwitchRow
+              label={getClaudeSubagentNavigationTitle(t)}
+              description={getClaudeSubagentNavigationDescription(t)}
+              checked={settings.claudeSubagentNavigationEnabled !== false}
+              onChange={() =>
+                updateSettings({
+                  claudeSubagentNavigationEnabled:
+                    settings.claudeSubagentNavigationEnabled === false
+                })
+              }
+              ariaLabel={getClaudeSubagentNavigationTitle(t)}
+            />
+          </>
+        )}
         {!isPairedWebClientWindow() ? (
           <>
             <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
@@ -141,7 +148,9 @@ export function AgentsPane({
           <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
-      <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
+      {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+        <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
+      )}
     </div>
   )
 }

@@ -7,6 +7,11 @@ export default mergeConfig(webConfig, {
   tsconfig: resolve('config/tsconfig.web.json'),
   cacheDir: resolve('.cache/vite/fixtures'),
   base: '/',
+  define: {
+    'process.env.ORCA_SLIM_DESKTOP': JSON.stringify(
+      process.env.ORCA_SLIM_DESKTOP === '1' ? '1' : '0'
+    )
+  },
   server: {
     host: '127.0.0.1',
     warmup: {

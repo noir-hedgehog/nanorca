@@ -88,7 +88,9 @@ export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const refreshRemoteUpdates = appStoreActions.refreshRemoteServerUpdates
   const remoteUpdatesRequested = useRef(false)
   const showAbout =
-    !props.subPage && matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
+    process.env.ORCA_SLIM_DESKTOP !== '1' &&
+    !props.subPage &&
+    matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   useEffect(() => {
     if (showAbout && !remoteUpdatesRequested.current) {
       remoteUpdatesRequested.current = true
@@ -294,7 +296,8 @@ function GeneralRootSettings({
         </SettingsGroup>
       ) : null}
       <GeneralConfirmationsSection settings={settings} updateSettings={updateSettings} />
-      {matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (
+      {process.env.ORCA_SLIM_DESKTOP !== '1' &&
+      matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (
         <CliSection
           currentPlatform={getDesktopPlatformFromUserAgent(navigator.userAgent)}
           settings={settings}
@@ -303,7 +306,7 @@ function GeneralRootSettings({
           wslCapabilitiesLoading={wslCapabilitiesLoading}
         />
       ) : null}
-      {aboutMatches ? (
+      {process.env.ORCA_SLIM_DESKTOP !== '1' && aboutMatches ? (
         <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
       ) : null}
     </>

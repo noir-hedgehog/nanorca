@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto'
+import type { App } from 'electron'
+import { homedir } from 'node:os'
 import path from 'node:path'
 import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
 
-const BASE_APP_NAME = 'Orca'
-const BASE_APP_USER_MODEL_ID = 'com.stablyai.orca'
+const slim = process.env.ORCA_SLIM_DESKTOP === '1'
+const BASE_APP_NAME = slim ? 'Orca Slim' : 'Orca'
+const BASE_APP_USER_MODEL_ID = slim ? 'app.orca-fork.slim' : 'com.stablyai.orca'
 const MAX_LABEL_LENGTH = 80
 
 export type DevInstanceIdentity = AppIdentity & {
@@ -48,6 +51,20 @@ function createDevAppUserModelId(identityKey: string | null): string {
   }
   const hash = createHash('sha1').update(identityKey).digest('hex').slice(0, 10)
   return `${BASE_APP_USER_MODEL_ID}.dev.${hash}`
+}
+
+export function configureSlimProfile(app: App): void {
+  if (app.isPackaged && process.platform === 'darwin' && slim) {
+    const home = homedir()
+    const profile = path.join(home, 'Library', 'Application Support', 'orca-slim')
+    app.setPath('home', home)
+    app.setPath('userData', profile)
+    app.setPath('sessionData', profile)
+  }
+}
+
+export function hookEndpointNamespace(identity: DevInstanceIdentity): string | undefined {
+  return identity.isDev || slim ? identity.appUserModelId : undefined
 }
 
 export function getDevInstanceIdentity(

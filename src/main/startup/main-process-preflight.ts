@@ -25,6 +25,8 @@ import {
 import { configureRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
 import { isQuittingForUpdate, loadUpdaterService } from '../updater/updater-service-slot'
 import {
+  configureSlimProfile,
+  hookEndpointNamespace,
   getDevInstanceIdentity,
   shouldApplyPreReadyAppName
 } from './profile-startup/dev-instance-identity'
@@ -116,8 +118,9 @@ export function runMainProcessPreflight(options: MainProcessPreflightOptions): b
 
 function initializeMainProcessPreflight(options: MainProcessPreflightOptions): boolean {
   const isDev = !app.isPackaged
-  // Resolve Windows appData before recovery/instance-lock steps can read userData.
+  // Resolve profile paths before recovery and the instance lock can read userData.
   ensureWindowsAppDataPath(app)
+  configureSlimProfile(app)
   if (runProfileStateRecoveryPreflight()) {
     return false
   }
@@ -144,9 +147,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     reserveServeStdoutForReadiness()
   }
   state.devInstanceIdentity = getDevInstanceIdentity(isDev)
-  state.devAgentHookEndpointNamespace = state.devInstanceIdentity.isDev
-    ? state.devInstanceIdentity.appUserModelId
-    : undefined
+  state.devAgentHookEndpointNamespace = hookEndpointNamespace(state.devInstanceIdentity)
   state.desktopActivationGate = createServeDesktopActivationGate({
     // Hold activation until the startup window exists; early second-instance activation otherwise opens a duplicate and aborts launch.
     initialState: 'initializing',

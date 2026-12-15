@@ -56,6 +56,9 @@ export function configureRemoteServerUpdater(
   installMode: RemoteServerUpdateInstallMode,
   advertisesCapability = true
 ): void {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    return
+  }
   adapter = next
   configuredInstallMode = installMode
   configured = advertisesCapability

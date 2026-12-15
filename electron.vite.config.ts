@@ -1,3 +1,4 @@
+import * as desktop from './config/build-plugins/slim-desktop'
 import { markdownParserAliases } from './config/build-plugins/markdown-parser-exports'
 import { resolve } from 'node:path'
 import { defineConfig, type UserConfig } from 'electron-vite'
@@ -11,7 +12,6 @@ import { createMainEntryPostBanner } from './config/build-plugins/main-entry-pos
 import { createLayoutOwnerBannerGuardPlugin } from './config/build-plugins/layout-owner-banner'
 import {
   createDarkBuildMarkerPlugin,
-  darkBuildDefinesWithFold,
   layoutOwnerSwitchFoldPlugins
 } from './config/build-plugins/layout-owner-switch-fold'
 import {
@@ -20,7 +20,6 @@ import {
 } from './config/build-plugins/sandboxed-script-bundles'
 import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale-subset'
 import { createMainEnglishSourceGuardPlugin } from './config/build-plugins/main-english-source-guard'
-import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
 import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
 import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
@@ -29,7 +28,6 @@ import { createPierreHighlightsCoreAliasPlugin } from './config/build-plugins/pi
 import { createPierreDiffsShikiStubPlugin } from './config/build-plugins/pierre-diffs-shiki-stub'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
-import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
 import { createPlainNodeEntryGuardPlugin } from './config/build-plugins/plain-node-entry-guard'
 import { createDevServeConfig } from './config/build-plugins/dev-serve-config'
 import {
@@ -58,7 +56,7 @@ const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
     ? JSON.stringify(orcaDiagnosticsTokenUrl)
     : 'null'
 
-const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
+const DARK_BUILD_DEFINES = desktop.desktopDefines()
 const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
@@ -183,7 +181,7 @@ const mainChunkGrouping = createMainChunkGrouping()
 export const electronViteConfig: UserConfig = {
   main: {
     // A Vite `pre` plugin: Rollup-level plugins only see ids Vite's resolver leaves unresolved.
-    plugins: [...LAYOUT_OWNER_FOLD_PLUGINS, createSucraseUnusedTransformersPlugin()],
+    plugins: desktop.desktopPlugins(),
     build: {
       // Use Rolldown’s in-process oxc minifier; esbuild mode depends on an undeclared hoisted package.
       minify: MAIN_MINIFY,
@@ -200,7 +198,7 @@ export const electronViteConfig: UserConfig = {
         exclude: [...BUNDLED_MAIN_DEPENDENCIES]
       },
       rollupOptions: {
-        input: MAIN_BUILD_ENTRY_POINTS,
+        input: desktop.desktopEntries,
         onwarn: ignoreIneffectiveDynamicImport,
         // CLI builds replace exported entries; keep their internals separate without moving startup paths.
         preserveEntrySignatures: 'exports-only',

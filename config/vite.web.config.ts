@@ -42,6 +42,8 @@ export default defineConfig({
     createViteCacheRetentionPlugin()
   ],
   define: {
+    'process.env.ORCA_SLIM_SERVER': JSON.stringify('0'),
+    'process.env.ORCA_SLIM_DESKTOP': JSON.stringify('0'),
     ORCA_BUILD_COMMIT: JSON.stringify(resolveBuildSourceCommit()),
     ...darkBuildDefinesWithFold()
   },

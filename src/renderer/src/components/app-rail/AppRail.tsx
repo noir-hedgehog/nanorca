@@ -76,7 +76,9 @@ export function AppRail({
   // The account menu's Milestones row and ring read the app-wide setup reading; the rail runs no setup checks itself.
   const milestones = useMemo(
     () =>
-      setupProgress?.ready && setupProgress.done < setupProgress.total
+      process.env.ORCA_SLIM_DESKTOP !== '1' &&
+      setupProgress?.ready &&
+      setupProgress.done < setupProgress.total
         ? { done: setupProgress.done, total: setupProgress.total }
         : null,
     [setupProgress]

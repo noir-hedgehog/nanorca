@@ -31,7 +31,7 @@ export class CliInstaller extends CliPathRegistration {
   }
 
   async getStatus(): Promise<CliInstallStatus> {
-    const defaultSpec = this.resolveInstallSpec()
+    const defaultSpec = process.env.ORCA_SLIM_DESKTOP === '1' ? null : this.resolveInstallSpec()
     if (!defaultSpec) {
       return {
         platform: this.platform,

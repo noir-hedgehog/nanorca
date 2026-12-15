@@ -148,6 +148,9 @@ async function decide(
       throw error
     }
     if (deps.hasUnfinishedConversion(target)) {
+      if (process.env.ORCA_SLIM_DESKTOP === '1') {
+        return { route: 'unserved', reason: 'orcad_unavailable', detail: 'artifacts_unavailable' }
+      }
       // Finish/abort unfinished conversion before routing; registration alone proves no durable catalog.
       return await convertHost(target, deps, trace, { checkTerminals: false })
     }
@@ -177,7 +180,7 @@ async function decide(
     trace.recorded = true
     return { route: 'unserved', reason: 'orcad_unavailable', detail: recorded }
   }
-  if (!deps.hasTemplate()) {
+  if (process.env.ORCA_SLIM_DESKTOP === '1' || !deps.hasTemplate()) {
     return { route: 'unserved', reason: 'orcad_unavailable', detail: 'artifacts_unavailable' }
   }
   if (deps.isEmptyHost(target)) {
