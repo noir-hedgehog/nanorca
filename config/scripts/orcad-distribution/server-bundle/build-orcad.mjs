@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Package the server separately from its compatibility launcher.
-import { ORCAD_ARTIFACTS } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
@@ -47,6 +46,7 @@ import {
   ORCAD_SERVER_ENTRY_FILENAME,
   ORCAD_NODE_PTY_DIR,
   ORCAD_NODE_PTY_JS_ARTIFACTS,
+  ORCAD_ARTIFACTS,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
   ORCAD_PARCEL_WATCHER_ENTRY,
   ORCAD_PARCEL_WATCHER_NATIVE,

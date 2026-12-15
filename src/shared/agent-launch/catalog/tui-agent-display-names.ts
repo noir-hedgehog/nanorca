@@ -53,9 +53,9 @@ export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
 }
 
 /** Derive the exhaustive list here so shared modules need no renderer import. */
-export const ALL_TUI_AGENTS =
+export const ALL_TUI_AGENTS: readonly TuiAgent[] =
   process.env.ORCA_SLIM_SERVER === '1'
-    ? (SERVER_AGENTS as readonly TuiAgent[])
+    ? SERVER_AGENTS
     : (Object.keys(TUI_AGENT_DISPLAY_NAMES) as readonly TuiAgent[])
 
 /** The display name of `agent`, or null when it names no TUI agent. */
