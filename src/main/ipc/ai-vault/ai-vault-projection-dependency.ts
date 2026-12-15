@@ -15,6 +15,10 @@ export type AiVaultProjectionDependency = {
   forHost: (host: string) => AiVaultProjectionDependency
 }
 
+/** A relayed WSL host rides its paired machine's socket: a reconnect of that machine expires it. */
+const hostTransportGeneration = (host: string) =>
+  getRuntimeEnvironmentTransportGeneration(pairedEnvironmentIdFor(host))
+
 /** Only subscriptions, pending requests and retained projected answers hold authority tokens. */
 export function captureAiVaultProjectionDependency(
   hosts: readonly string[],
@@ -31,7 +35,7 @@ export function captureAiVaultProjectionDependency(
       host,
       authority,
       revision: authority.revision,
-      transport: getRuntimeEnvironmentTransportGeneration(host)
+      transport: hostTransportGeneration(host)
     }
   })
   const select = (selected: typeof held, owned: boolean): AiVaultProjectionDependency => {
@@ -65,7 +69,7 @@ export function captureAiVaultProjectionDependency(
           ({ host, authority, revision, transport }) =>
             authorities.get(host) === authority &&
             authority.revision === revision &&
-            getRuntimeEnvironmentTransportGeneration(host) === transport
+            hostTransportGeneration(host) === transport
         ),
       retain,
       release: owned ? retain() : () => {},
