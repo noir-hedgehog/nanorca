@@ -4,21 +4,16 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
 import { getAccountsGeminiSearchEntries } from './accounts-gemini-search'
-import {
-  ACCOUNTS_COPILOT_SECTION_ID,
-  getAccountsCopilotSearchEntries
-} from './accounts-copilot-search'
-import {
-  ACCOUNTS_DEEPSEEK_SECTION_ID,
-  getAccountsDeepSeekSearchEntries
-} from './accounts-deepseek-search'
+import * as copilot from './accounts-copilot-search'
+import * as deepseek from './accounts-deepseek-search'
 import {
   ACCOUNTS_MINIMAX_SECTION_ID,
   getAccountsMiniMaxSearchEntries
 } from './accounts-minimax-search'
 import { getRunningSessionSwitchSearchEntries } from './running-session-switch-search'
 
-export { getAccountsDeepSeekSearchEntries, getAccountsMiniMaxSearchEntries }
+export { getAccountsDeepSeekSearchEntries } from './accounts-deepseek-search'
+export { getAccountsMiniMaxSearchEntries }
 
 export const ACCOUNTS_SECTION_IDS = {
   codex: 'accounts-codex',
@@ -26,8 +21,8 @@ export const ACCOUNTS_SECTION_IDS = {
   grok: 'accounts-grok',
   antigravity: 'accounts-antigravity',
   cursor: 'accounts-cursor',
-  copilot: ACCOUNTS_COPILOT_SECTION_ID,
-  deepseek: ACCOUNTS_DEEPSEEK_SECTION_ID
+  copilot: copilot.ACCOUNTS_COPILOT_SECTION_ID,
+  deepseek: deepseek.ACCOUNTS_DEEPSEEK_SECTION_ID
 } as const
 
 export const getAccountsLocationSearchEntries = createLocalizedCatalog(() => [
@@ -291,17 +286,25 @@ export const getAccountsZcodePlanSearchEntries = createLocalizedCatalog(() => [
   }
 ])
 
-export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  ...getAccountsLocationSearchEntries(),
-  ...getAccountsClaudeSearchEntries(),
-  ...getAccountsCodexSearchEntries(),
-  ...getAccountsOpencodeSearchEntries(),
-  ...getAccountsMiniMaxSearchEntries(),
-  ...getAccountsGrokSearchEntries(),
-  ...getAccountsAntigravitySearchEntries(),
-  ...getAccountsGeminiSearchEntries(),
-  ...getAccountsCursorSearchEntries(),
-  ...getAccountsCopilotSearchEntries(),
-  ...getAccountsZcodePlanSearchEntries(),
-  ...getAccountsDeepSeekSearchEntries()
-])
+export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] =>
+  process.env.ORCA_SLIM_DESKTOP === '1'
+    ? [
+        ...getAccountsCodexSearchEntries(),
+        ...getAccountsCursorSearchEntries(),
+        ...deepseek.getAccountsDeepSeekSearchEntries()
+      ]
+    : [
+        ...getAccountsLocationSearchEntries(),
+        ...getAccountsClaudeSearchEntries(),
+        ...getAccountsCodexSearchEntries(),
+        ...getAccountsOpencodeSearchEntries(),
+        ...getAccountsMiniMaxSearchEntries(),
+        ...getAccountsGrokSearchEntries(),
+        ...getAccountsAntigravitySearchEntries(),
+        ...getAccountsGeminiSearchEntries(),
+        ...getAccountsCursorSearchEntries(),
+        ...copilot.getAccountsCopilotSearchEntries(),
+        ...getAccountsZcodePlanSearchEntries(),
+        ...deepseek.getAccountsDeepSeekSearchEntries()
+      ]
+)

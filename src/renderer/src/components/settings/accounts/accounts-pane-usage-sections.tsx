@@ -52,8 +52,9 @@ export function renderAccountsUsageSections(options: {
     recordFeatureInteraction
   } = options
 
+  const slim = process.env.ORCA_SLIM_DESKTOP === '1'
   return [
-    matchesSettingsSearch(searchQuery, getAccountsMiniMaxSearchEntries()) ? (
+    !slim && matchesSettingsSearch(searchQuery, getAccountsMiniMaxSearchEntries()) ? (
       <MiniMaxAccountsSection
         key={`minimax:${accountOwnerKey}`}
         host={usageCredentialHost}
@@ -78,7 +79,7 @@ export function renderAccountsUsageSections(options: {
         />
       ) : null
     ) : null,
-    matchesSettingsSearch(searchQuery, getAccountsCopilotSearchEntries()) ? (
+    !slim && matchesSettingsSearch(searchQuery, getAccountsCopilotSearchEntries()) ? (
       readsOwnerGrokCursor ? (
         <CopilotAccountsSection key="copilot" />
       ) : remoteCliUsage ? (
@@ -94,7 +95,7 @@ export function renderAccountsUsageSections(options: {
         />
       ) : null
     ) : null,
-    matchesSettingsSearch(searchQuery, getAccountsZcodePlanSearchEntries()) ? (
+    !slim && matchesSettingsSearch(searchQuery, getAccountsZcodePlanSearchEntries()) ? (
       <ZcodePlanAccountsSection
         key={`zcode:${accountOwnerKey}`}
         host={usageCredentialHost}

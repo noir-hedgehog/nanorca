@@ -304,7 +304,8 @@ export function AccountsPane({
   const model: AccountsPaneSectionModel = { ...baseModel, usageActions }
   // A desktop reads Grok/Cursor/Copilot from its own files; the web client gets its server's meter.
   const readsOwnerLocalAccounts = !isRemoteAccountScope || isWebClientLocation()
-  const managedDataShown = !searchQuery || /opencode|devin|account/i.test(searchQuery)
+  const slim = process.env.ORCA_SLIM_DESKTOP === '1'
+  const managedDataShown = !slim && (!searchQuery || /opencode|devin|account/i.test(searchQuery))
   const matches = (entries: ReturnType<typeof getAccountsLocationSearchEntries>): boolean =>
     matchesSettingsSearch(searchQuery, entries)
   const localSection = (
@@ -329,7 +330,7 @@ export function AccountsPane({
       : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
-    matches(getAccountsAntigravitySearchEntries()) ? (
+    !slim && matches(getAccountsAntigravitySearchEntries()) ? (
       <AntigravityAccountsSection
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}
         owner={accountOwner}
@@ -342,10 +343,10 @@ export function AccountsPane({
       />
     ) : null,
     // A paired web client can't change its server's setting yet.
-    !isWebClientLocation()
+    !slim && !isWebClientLocation()
       ? localSection(getAccountsGeminiSearchEntries(), renderGeminiAccountsSection(model, t))
       : null,
-    matches(getAccountsGrokSearchEntries()) ? (
+    !slim && matches(getAccountsGrokSearchEntries()) ? (
       readsOwnerLocalAccounts ? (
         <GrokAccountsSection key="grok" />
       ) : scopeEnvironmentId ? (
@@ -364,7 +365,9 @@ export function AccountsPane({
     managedDataShown ? (
       <ManagedDataAccountsSection key={accountOwnerKey} provider="opencode" target={accountOwner} />
     ) : null,
-    matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null,
+    !slim && matches(getAccountsOpencodeSearchEntries())
+      ? renderOpenCodeAccountsSection(model, t)
+      : null,
     managedDataShown ? (
       <ManagedDataAccountsSection key={devinKey} provider="devin" target={accountOwner} />
     ) : null,

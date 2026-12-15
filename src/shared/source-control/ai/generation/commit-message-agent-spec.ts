@@ -1,3 +1,4 @@
+import { isServerAgent, SERVER_AGENTS } from '../../../agent-launch/catalog/server-agents'
 import type { GenerationArgument } from './generation-argument'
 import {
   OMP_MODEL_LIST_ARGS,
@@ -121,7 +122,8 @@ export type CommitMessageAgentCapability = {
   defaultModelId: string
 }
 
-export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageAgentSpec>> = {
+type AgentSpecs = Partial<Record<TuiAgent, CommitMessageAgentSpec>>
+const specs: AgentSpecs = {
   omp: {
     id: 'omp',
     label: 'OMP',
@@ -165,7 +167,12 @@ export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageA
   })
 }
 
-export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'claude'
+const slim = process.env.ORCA_SLIM_DESKTOP === '1'
+export const COMMIT_MESSAGE_AGENT_SPECS: AgentSpecs = slim
+  ? Object.fromEntries(SERVER_AGENTS.map((id) => [id, specs[id]]))
+  : specs
+
+export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = slim ? 'codex' : 'claude'
 
 // Their CLIs can't take the read-only tool policy, so they run only chat naming (source-control-read-only-policy.ts).
 const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>(['amp', 'muse'])
@@ -194,6 +201,9 @@ export function resolveCommitMessageAgentChoice(
   disabledTuiAgents?: Iterable<unknown> | null
 ): CommitMessageAgentChoice | null {
   if (configuredAgentId) {
+    if (slim && !isCustomAgentId(configuredAgentId) && !isServerAgent(configuredAgentId)) {
+      return null
+    }
     return configuredAgentId
   }
   if (
