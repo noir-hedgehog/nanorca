@@ -346,10 +346,14 @@ if (process.env.ORCA_SLIM_SERVER === '1') {
     )
   ].sort()
   writeFileSync(join(OUT_DIR, '..', 'slim-modules.json'), JSON.stringify(modules, null, 2))
-  const forbidden = modules.filter((m) =>
-    /@anthropic-ai\/claude-agent-sdk|\/(?:pi\/rpc-runtime-registration|claude\/structured\/(?:claude-structured-session-adapter|dispatch\/claude-structured-dispatch\.|startup\/claude-structured-session-|turns\/claude-structured-turn)|(?!cursor\/|dsh\/)[^/]+\/[^/]+-acp-launch-spec\.ts|runtime\/rpc\/methods\/(?:browser|computer|speech|emulator)\/|opencode\/acp\/opencode-acp-connection|speech\/stt-worker\.|computer\/computer-sidecar\.)/.test(
-      m
-    )
+  const forbidden = modules.filter(
+    (m) =>
+      /\/(?:orcad-emulator-bridge|emulator-bridge|runtime-emulator-commands|runtime-mobile-(?:dictation-controller|speech-catalog)|runtime-browser-screencast-controller)\.ts$/.test(
+        m
+      ) ||
+      /@anthropic-ai\/claude-agent-sdk|\/(?:pi\/rpc-runtime-registration|claude\/structured\/(?:claude-structured-session-adapter|dispatch\/claude-structured-dispatch\.|startup\/claude-structured-session-|turns\/claude-structured-turn)|(?!cursor\/|dsh\/)[^/]+\/[^/]+-acp-launch-spec\.ts|runtime\/rpc\/methods\/(?:browser|computer|speech|emulator)\/|opencode\/acp\/opencode-acp-connection|speech\/stt-worker\.|computer\/computer-sidecar\.)/.test(
+        m
+      )
   )
   if (forbidden.length) {
     throw new Error(`Unexpected slim modules: ${forbidden.join(', ')}`)

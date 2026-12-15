@@ -237,6 +237,9 @@ export class RuntimeEdgeCommandController {
   }
 
   private loadEmulator(): Promise<RuntimeEmulatorCommands> {
+    if (process.env.ORCA_SLIM_SERVER === '1') {
+      return Promise.reject(new Error('Emulator unavailable on this server.'))
+    }
     if (this.emulatorInstance) {
       return Promise.resolve(this.emulatorInstance)
     }
@@ -258,6 +261,9 @@ export class RuntimeEdgeCommandController {
   }
 
   private loadScreencasts(): Promise<RuntimeBrowserScreencastController> {
+    if (process.env.ORCA_SLIM_SERVER === '1') {
+      return Promise.reject(new Error('Browser screencast unavailable on this server.'))
+    }
     if (this.screencasts) {
       return Promise.resolve(this.screencasts)
     }
