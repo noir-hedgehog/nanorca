@@ -19,9 +19,7 @@ export function createLazyMobileSpeechOwners(
 
   return {
     loadMobileSpeech(): Promise<RuntimeMobileSpeechCatalog> {
-      if (process.env.ORCA_SLIM_SERVER === '1') {
-        return Promise.reject(new Error('Mobile speech unavailable on this server.'))
-      } else {
+      if (process.env.ORCA_SLIM_SERVER !== '1') {
         if (speechInstance) {
           return Promise.resolve(speechInstance)
         }
@@ -41,11 +39,10 @@ export function createLazyMobileSpeechOwners(
         }
         return speechPromise
       }
+      return Promise.reject(new Error('Mobile speech unavailable on this server.'))
     },
     loadMobileDictation(): Promise<RuntimeMobileDictationController> {
-      if (process.env.ORCA_SLIM_SERVER === '1') {
-        return Promise.reject(new Error('Mobile dictation unavailable on this server.'))
-      } else {
+      if (process.env.ORCA_SLIM_SERVER !== '1') {
         if (dictationInstance) {
           return Promise.resolve(dictationInstance)
         }
@@ -65,6 +62,7 @@ export function createLazyMobileSpeechOwners(
         }
         return dictationPromise
       }
+      return Promise.reject(new Error('Mobile dictation unavailable on this server.'))
     },
     getLoadedMobileDictation(): RuntimeMobileDictationController | null {
       return dictationInstance
