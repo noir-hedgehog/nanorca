@@ -15,7 +15,8 @@ export type AiVaultProjectionDependency = {
   forHost: (host: string) => AiVaultProjectionDependency
 }
 
-/** A relayed WSL host rides its paired machine's socket: a reconnect of that machine expires it. */
+/** A relayed WSL host rides its paired machine's control connection: when that connection is
+ *  re-created or invalidated (its transport generation advances), the host's projection expires. */
 const hostTransportGeneration = (host: string) =>
   getRuntimeEnvironmentTransportGeneration(pairedEnvironmentIdFor(host))
 
