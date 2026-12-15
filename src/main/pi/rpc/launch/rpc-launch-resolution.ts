@@ -221,7 +221,7 @@ export function piRpcLaunchPart(
     const botTools = await deliverHostMcpServersBesideConfig(basis, 'pi', { env, cwd })
     const botServers = piBotToolsConfig(botTools)
     // Chat loads extensions from its agent dir, so subagent rows need the current status extension there.
-    if (deps.managedExtensionsEnabled?.()) {
+    if (process.env.ORCA_SLIM_SERVER !== '1' && deps.managedExtensionsEnabled?.()) {
       piTitlebarExtensionService.installManagedExtensions(accountHome.path, 'pi')
     }
     const backgroundWork = await (

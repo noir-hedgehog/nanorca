@@ -51,27 +51,17 @@ export {
 
 type ProviderCliStatus = { installed: boolean; authenticated: boolean }
 
+type HostedTokenStatus = { configured: boolean; authenticated: boolean; account: string | null }
+type HostedSiteStatus = HostedTokenStatus & { baseUrl: string | null; tokenConfigured: boolean }
+
 export type PreflightStatus = {
   git: { installed: boolean }
   gh: ProviderCliStatus
   // Optional for older git/gh-only clients; GitLab consumers gate on authenticated.
   glab?: ProviderCliStatus
-  bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-  azureDevOps?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    baseUrlFromEnv?: boolean
-    tokenConfigured: boolean
-  }
+  bitbucket?: HostedTokenStatus
+  azureDevOps?: HostedSiteStatus
+  gitea?: HostedSiteStatus & { baseUrlFromEnv?: boolean }
 }
 
 export { detectRemoteWindowsTerminalCapabilities }
@@ -303,7 +293,7 @@ async function executePreflightCheck(
     previousLocalStatus?.gh.installed === false || previousLocalStatus?.glab?.installed === false
   await refreshAgentCommandSearchPath(force || (retryUnavailableCli && 'if-idle'), context)
 
-  if (force) {
+  if (process.env.ORCA_SLIM_SERVER !== '1' && force) {
     // Refresh GitLab host discovery too, or self-hosted login stays invisible until relaunch.
     _resetKnownHostsCache()
   }
@@ -321,21 +311,35 @@ async function executePreflightCheck(
       context,
       previousLocalStatus?.gh
     ),
-    readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
-    previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus()
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? undefined
+      : readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? undefined
+      : previousLocalStatus
+        ? previousLocalStatus.bitbucket
+        : getBitbucketAuthStatus(),
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? undefined
+      : previousLocalStatus
+        ? previousLocalStatus.azureDevOps
+        : getAzureDevOpsAuthStatus(),
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? undefined
+      : previousLocalStatus
+        ? previousLocalStatus.gitea
+        : getGiteaAuthStatus()
   ])
 
   const status = {
     git: { installed: git.installed },
     gh: gh.status,
-    glab: glab.status,
+    glab: glab?.status,
     bitbucket,
     azureDevOps,
     gitea
   }
-  if (glab.absent) {
+  if (glab?.absent) {
     nativeGlabAbsent.add(status)
   }
   return status

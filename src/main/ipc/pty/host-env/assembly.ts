@@ -17,12 +17,11 @@ import { resolveTerminalBrowserCommand } from './terminal-browser-command'
 import { getManagedWslCliDir, getWslCliCommandName } from '../../../cli/wsl/wsl-managed-cli'
 import { stripLegacyTerminalShimEnv } from '../../../pty/shell-startup/legacy-terminal-shim-dir'
 import { mergePersistedWindowsPath } from '../../../pty/environment/windows-environment-path'
-import { resolveCodexShellLaunchPreflightCommand } from '../../../pty/shell-startup/codex-shell-launch-preflight'
 import { scheduleCodexHookReconcile } from '../../../codex/hooks/reconciliation/codex-hook-reconcile'
 import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { BuildPtyHostEnvOptions } from './types'
-import { stripInheritedOrcaCodexHomeOverride } from './codex-home'
+import { applyPtyCodexHome } from './codex-home'
 import {
   clearPiAgentShadowEnv,
   exposePiManagedExtensionEnv,
@@ -48,10 +47,15 @@ export function buildPtyHostEnv(
   mergePersistedWindowsPath(baseEnv)
   Object.assign(baseEnv, buildConfiguredProxyEnv(opts.networkProxySettings))
 
-  const openCodeConfig = captureOpenCodeSourceConfig(baseEnv, opts.userDataPath)
+  const openCodeConfig =
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? undefined
+      : captureOpenCodeSourceConfig(baseEnv, opts.userDataPath)
   const launchCommandHint = resolveSetupAgentSequenceLaunchCommand(baseEnv, opts.launchCommand)
   applyManagedDataAccountEnvironment(baseEnv, { ...opts, launchCommand: launchCommandHint })
-  applyClaudeAgentViewEnv(baseEnv, opts)
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    applyClaudeAgentViewEnv(baseEnv, opts)
+  }
   const explicitPiAgentKind = isPiCompatibleAgentType(opts.launchAgent)
     ? opts.launchAgent
     : opts.launchAgent === undefined
@@ -86,13 +90,10 @@ export function buildPtyHostEnv(
       ? resolvePiAgentSourceDir(baseEnv, 'prime-agent')
       : resolveScopedPiAgentSourceDir(baseEnv, 'prime-agent')
 
-  const openCodeAgent = applyOpenCodeStatusPluginEnv(
-    id,
-    baseEnv,
-    openCodeConfig,
-    opts,
-    launchCommandHint
-  )
+  const openCodeAgent =
+    process.env.ORCA_SLIM_SERVER !== '1' &&
+    openCodeConfig &&
+    applyOpenCodeStatusPluginEnv(id, baseEnv, openCodeConfig, opts, launchCommandHint)
   // Older builds redirected MIMOCODE_HOME; a nested pane must not inherit that overlay.
   restoreOrStripOverlayEnv(baseEnv, {
     primary: 'MIMOCODE_HOME',
@@ -106,7 +107,11 @@ export function buildPtyHostEnv(
     preserveExplicitPrimary: true
   })
   const mimoSourceConfigDir = resolveMimocodeSourceConfigDir(baseEnv)
-  if (opts.agentStatusHooksEnabled && isMimoLaunchCommand(launchCommandHint)) {
+  if (
+    process.env.ORCA_SLIM_SERVER !== '1' &&
+    opts.agentStatusHooksEnabled &&
+    isMimoLaunchCommand(launchCommandHint)
+  ) {
     mimoCodeHookService.carryOverLegacyAuth({ ...process.env, ...baseEnv })
     const overlay = mimoCodeHookService.buildPtyEnv(id, mimoSourceConfigDir).MIMOCODE_CONFIG_DIR
     if (overlay && overlay !== mimoSourceConfigDir) {
@@ -125,7 +130,11 @@ export function buildPtyHostEnv(
   }
   if (opts.agentStatusHooksEnabled) {
     Object.assign(baseEnv, agentHookServer.buildPtyEnv())
-    if (opts.isWsl !== true && isTuiAgentEnabled('claude', opts.disabledTuiAgents)) {
+    if (
+      process.env.ORCA_SLIM_SERVER !== '1' &&
+      opts.isWsl !== true &&
+      isTuiAgentEnabled('claude', opts.disabledTuiAgents)
+    ) {
       baseEnv[CLAUDE_HOOK_PLUGIN_DIR_ENV] = getClaudeHookPluginDir(opts.userDataPath)
     }
     const wslHookRelay =
@@ -169,7 +178,17 @@ export function buildPtyHostEnv(
   }
 
   // Preserve the user's Pi config/session root; install only Orca-owned extension files.
-  if (opts.agentStatusHooksEnabled) {
+  if (process.env.ORCA_SLIM_SERVER === '1') {
+    clearPiAgentShadowEnv(baseEnv, 'pi')
+    clearPiAgentShadowEnv(baseEnv, 'omp')
+    clearPiAgentShadowEnv(baseEnv, 'prime-agent')
+    restoreOrStripOverlayEnv(baseEnv, {
+      primary: 'OPENCODE_CONFIG_DIR',
+      overlay: 'ORCA_OPENCODE_CONFIG_DIR',
+      source: 'ORCA_OPENCODE_SOURCE_CONFIG_DIR',
+      preserveExplicitPrimary: true
+    })
+  } else if (opts.agentStatusHooksEnabled) {
     clearPiAgentShadowEnv(baseEnv, 'pi')
     clearPiAgentShadowEnv(baseEnv, 'omp')
     clearPiAgentShadowEnv(baseEnv, 'prime-agent')
@@ -251,34 +270,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Keep managed Codex home selection PTY-scoped across dev/prod instances.
-  if (opts.skipCodexHomeEnv) {
-    delete baseEnv.CODEX_HOME
-    delete baseEnv.ORCA_CODEX_HOME
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
-  } else if (opts.selectedCodexHomePath) {
-    baseEnv.CODEX_HOME = opts.selectedCodexHomePath
-    // Startup files may re-export CODEX_HOME; wrappers restore this pane's selected runtime home.
-    baseEnv.ORCA_CODEX_HOME = opts.selectedCodexHomePath
-    const preflightCommand = resolveCodexShellLaunchPreflightCommand({
-      hooksEnabled:
-        opts.agentStatusHooksEnabled && isTuiAgentEnabled('codex', opts.disabledTuiAgents),
-      isPackaged: opts.isPackaged,
-      isWsl: opts.isWsl,
-      managedHomePath: opts.selectedCodexHomePath,
-      resourcesPath: opts.resourcesPath
-    })
-    if (preflightCommand) {
-      baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT = preflightCommand
-    } else {
-      delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
-    }
-  } else if (opts.stripInheritedOrcaCodexHome) {
-    stripInheritedOrcaCodexHomeOverride(baseEnv)
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
-  } else {
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
-  }
+  applyPtyCodexHome(baseEnv, opts)
 
   if (!opts.isWsl) {
     // Native panes may run Codex later by typing it; recheck hooks against any updated Codex install.
@@ -328,7 +320,7 @@ export function buildPtyHostEnv(
   // Scrub after prepends: sparse daemon env may make them reread unsanitized ambient PATH.
   stripLegacyTerminalShimEnv(baseEnv, process.platform)
 
-  if (!opts.isWsl) {
+  if (process.env.ORCA_SLIM_SERVER !== '1' && !opts.isWsl) {
     ensureOpenCodeStartupPromptForLaunch(baseEnv)
   }
   return baseEnv

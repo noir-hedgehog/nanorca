@@ -11,7 +11,7 @@ import {
   isBlankFileContent,
   isCrashBlankedFileContent
 } from '../../../shared/file-content/blank-file-content'
-import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
+import { MCP_FILE_SYNC_AGENTS, type McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import {
   readAgentConfigBackupText,
@@ -67,7 +67,7 @@ export type McpAgentFileSyncDeps = {
 export async function syncMcpAgentFiles(deps: McpAgentFileSyncDeps): Promise<void> {
   const { entries, file } = await readHostEntries(deps.folder)
   const agentFiles = agentFilesOf(file)
-  for (const agent of MCP_FILE_AGENTS) {
+  for (const agent of MCP_FILE_SYNC_AGENTS) {
     if (agentFiles[agent] && deps.launcher === null) {
       deps.log(`[mcp-servers] Orca's CLI wasn't found, so ${agent}'s MCP file is left as it is`)
       continue

@@ -31,11 +31,8 @@ import { WSL_INTEROP_ENV } from './terminal-mcp-wsl-servers'
 import { claude, claudeAgentTeams } from './terminal-mcp-claude-adapters'
 import { pi } from './terminal-mcp-pi-adapter'
 
-export type {
-  TerminalMcpAdapter,
-  TerminalMcpDelivery,
-  TerminalMcpLaunch
-} from './terminal-mcp-delivery'
+export type { TerminalMcpAdapter, TerminalMcpLaunch }
+export type { TerminalMcpDelivery } from './terminal-mcp-delivery'
 
 const copilot: TerminalMcpAdapter = {
   agent: 'copilot',
@@ -286,16 +283,19 @@ const opencode: TerminalMcpAdapter = {
   }
 }
 
-const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> = {
-  claude,
-  'claude-agent-teams': claudeAgentTeams,
-  codex,
-  copilot,
-  amp,
-  opencode,
-  opencode2: opencode,
-  pi
-}
+const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> =
+  process.env.ORCA_SLIM_SERVER === '1'
+    ? { codex }
+    : {
+        claude,
+        'claude-agent-teams': claudeAgentTeams,
+        codex,
+        copilot,
+        amp,
+        opencode,
+        opencode2: opencode,
+        pi
+      }
 
 /** The adapter for a launched agent; null for one whose terminal takes no servers from Orca here. */
 export function terminalMcpAdapterFor(agent: TuiAgent): TerminalMcpAdapter | null {

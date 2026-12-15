@@ -89,5 +89,7 @@ export function bindBotAutomations(
   runtime.inAutomationLane = (automationId, operation) =>
     service.runInAutomationLane(automationId, operation)
   bindLookAroundToAutomations(service, runtime)
-  bindGoogleTriggersToAutomations(service, store, runtime)
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    bindGoogleTriggersToAutomations(service, store, runtime)
+  }
 }

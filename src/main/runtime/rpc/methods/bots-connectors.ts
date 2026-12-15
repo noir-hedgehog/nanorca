@@ -88,7 +88,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
               : capabilities && !capabilities.ok
                 ? capabilities.message
                 : undefined,
-          linear: (await runtime.linearStatus()).connected,
+          linear: process.env.ORCA_SLIM_SERVER !== '1' && (await runtime.linearStatus()).connected,
           google: (await googleConnect?.accounts()) ?? [],
           googleApp: Boolean(await googleConnect?.client()),
           googleDefault: googleConnect ? await readGoogleDefaultAccount() : { email: null }

@@ -43,10 +43,10 @@ export function startOrcadManagedAgentHooks(
 ): { readinessPublished: () => void } {
   const published = Promise.withResolvers<void>()
   let stopping = false
-  const agentView = getClaudeAgentViewService()
-  void agentView.reconcile(store.getSettings())
+  const agentView = process.env.ORCA_SLIM_SERVER === '1' ? null : getClaudeAgentViewService()
+  void agentView?.reconcile(store.getSettings())
   const removeSettingsListener = store.onSettingsChanged((updates, settings) => {
-    void agentView.reconcile(settings)
+    void agentView?.reconcile(settings)
     if ('agentStatusHooksEnabled' in updates) {
       setStatusHooksEnabled(isAgentStatusHooksEnabled(settings))
     }
@@ -73,10 +73,12 @@ export function startOrcadManagedAgentHooks(
   )
   // Grok's, Cursor's and Droid's own MCP files follow this host's list.
   void published.promise.then(() => registerCleanup(startMcpAgentFileSync()))
-  try {
-    refreshInstalledOpenCodeStatusPlugins(getSettings())
-  } catch (error) {
-    console.warn('[orcad] could not refresh OpenCode status plugins:', error)
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    try {
+      refreshInstalledOpenCodeStatusPlugins(getSettings())
+    } catch (error) {
+      console.warn('[orcad] could not refresh OpenCode status plugins:', error)
+    }
   }
   return { readinessPublished: () => published.resolve() }
 }

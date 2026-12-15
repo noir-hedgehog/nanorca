@@ -50,52 +50,72 @@ type RemoteManagedHookInstaller = readonly [
   ) => Promise<AgentHookInstallStatus>
 ]
 
-const REMOTE_MANAGED_HOOK_INSTALLERS: readonly RemoteManagedHookInstaller[] = [
-  [
-    'claude',
-    (sftp, remoteHome, options) =>
-      claudeHookService.installRemote(sftp, remoteHome, {
-        claudeVersion: options?.claudeVersion
-      })
-  ],
-  ['openclaude', (sftp, remoteHome) => openClaudeHookService.installRemote(sftp, remoteHome)],
-  [
-    'codex',
-    (sftp, remoteHome, options) =>
-      codexHookService.installRemote(sftp, remoteHome, {
-        codexHomeDir: options?.codexHomeDir,
-        deferTrustUntilConfigToml: options?.deferTrustUntilConfigToml
-      })
-  ],
-  ['gemini', (sftp, remoteHome) => geminiHookService.installRemote(sftp, remoteHome)],
-  ['qoder', (sftp, remoteHome) => qoderHookService.installRemote(sftp, remoteHome)],
-  ['qoder-cn', (sftp, remoteHome) => qoderCnHookService.installRemote(sftp, remoteHome)],
-  ['qwen-code', (sftp, remoteHome) => qwenCodeHookService.installRemote(sftp, remoteHome)],
-  ['codebuddy', (sftp, remoteHome) => codebuddyHookService.installRemote(sftp, remoteHome)],
-  ['antigravity', (sftp, remoteHome) => antigravityHookService.installRemote(sftp, remoteHome)],
-  ['amp', (sftp, remoteHome) => ampHookService.installRemote(sftp, remoteHome)],
-  ['cursor', (sftp, remoteHome) => cursorHookService.installRemote(sftp, remoteHome)],
-  ['command-code', (sftp, remoteHome) => commandCodeHookService.installRemote(sftp, remoteHome)],
-  ['copilot', (sftp, remoteHome) => copilotHookService.installRemote(sftp, remoteHome)],
-  [
-    'grok',
-    (sftp, remoteHome, options) =>
-      grokHookService.installRemote(sftp, remoteHome, options?.grokHomeDir)
-  ],
-  ['droid', (sftp, remoteHome) => droidHookService.installRemote(sftp, remoteHome)],
-  ['hermes', (sftp, remoteHome) => hermesHookService.installRemote(sftp, remoteHome)],
-  ['devin', (sftp, remoteHome) => devinHookService.installRemote(sftp, remoteHome)],
-  ['kimi', (sftp, remoteHome) => kimiHookService.installRemote(sftp, remoteHome)],
-  ['muse', (sftp, remoteHome) => museHookService.installRemote(sftp, remoteHome)],
-  ['zcode', (sftp, remoteHome) => zcodeHookService.installRemote(sftp, remoteHome)],
-  ['dsh', (sftp, remoteHome) => dshHookService.installRemote(sftp, remoteHome)],
-  ['jcode', (sftp, remoteHome) => jcodeHookService.installRemote(sftp, remoteHome)],
-  [
-    'kiro',
-    (sftp, remoteHome, options) =>
-      kiroHookService.installRemote(sftp, remoteHome, options?.kiroHomeDir)
-  ]
-]
+const REMOTE_MANAGED_HOOK_INSTALLERS: readonly RemoteManagedHookInstaller[] =
+  process.env.ORCA_SLIM_SERVER === '1'
+    ? [
+        [
+          'codex',
+          (sftp, remoteHome, options) =>
+            codexHookService.installRemote(sftp, remoteHome, {
+              codexHomeDir: options?.codexHomeDir,
+              deferTrustUntilConfigToml: options?.deferTrustUntilConfigToml
+            })
+        ],
+        ['cursor', (sftp, remoteHome) => cursorHookService.installRemote(sftp, remoteHome)],
+        ['dsh', (sftp, remoteHome) => dshHookService.installRemote(sftp, remoteHome)]
+      ]
+    : [
+        [
+          'claude',
+          (sftp, remoteHome, options) =>
+            claudeHookService.installRemote(sftp, remoteHome, {
+              claudeVersion: options?.claudeVersion
+            })
+        ],
+        ['openclaude', (sftp, remoteHome) => openClaudeHookService.installRemote(sftp, remoteHome)],
+        [
+          'codex',
+          (sftp, remoteHome, options) =>
+            codexHookService.installRemote(sftp, remoteHome, {
+              codexHomeDir: options?.codexHomeDir,
+              deferTrustUntilConfigToml: options?.deferTrustUntilConfigToml
+            })
+        ],
+        ['gemini', (sftp, remoteHome) => geminiHookService.installRemote(sftp, remoteHome)],
+        ['qoder', (sftp, remoteHome) => qoderHookService.installRemote(sftp, remoteHome)],
+        ['qoder-cn', (sftp, remoteHome) => qoderCnHookService.installRemote(sftp, remoteHome)],
+        ['qwen-code', (sftp, remoteHome) => qwenCodeHookService.installRemote(sftp, remoteHome)],
+        ['codebuddy', (sftp, remoteHome) => codebuddyHookService.installRemote(sftp, remoteHome)],
+        [
+          'antigravity',
+          (sftp, remoteHome) => antigravityHookService.installRemote(sftp, remoteHome)
+        ],
+        ['amp', (sftp, remoteHome) => ampHookService.installRemote(sftp, remoteHome)],
+        ['cursor', (sftp, remoteHome) => cursorHookService.installRemote(sftp, remoteHome)],
+        [
+          'command-code',
+          (sftp, remoteHome) => commandCodeHookService.installRemote(sftp, remoteHome)
+        ],
+        ['copilot', (sftp, remoteHome) => copilotHookService.installRemote(sftp, remoteHome)],
+        [
+          'grok',
+          (sftp, remoteHome, options) =>
+            grokHookService.installRemote(sftp, remoteHome, options?.grokHomeDir)
+        ],
+        ['droid', (sftp, remoteHome) => droidHookService.installRemote(sftp, remoteHome)],
+        ['hermes', (sftp, remoteHome) => hermesHookService.installRemote(sftp, remoteHome)],
+        ['devin', (sftp, remoteHome) => devinHookService.installRemote(sftp, remoteHome)],
+        ['kimi', (sftp, remoteHome) => kimiHookService.installRemote(sftp, remoteHome)],
+        ['muse', (sftp, remoteHome) => museHookService.installRemote(sftp, remoteHome)],
+        ['zcode', (sftp, remoteHome) => zcodeHookService.installRemote(sftp, remoteHome)],
+        ['dsh', (sftp, remoteHome) => dshHookService.installRemote(sftp, remoteHome)],
+        ['jcode', (sftp, remoteHome) => jcodeHookService.installRemote(sftp, remoteHome)],
+        [
+          'kiro',
+          (sftp, remoteHome, options) =>
+            kiroHookService.installRemote(sftp, remoteHome, options?.kiroHomeDir)
+        ]
+      ]
 
 export const REMOTE_MANAGED_HOOK_INSTALLER_AGENTS: readonly AgentHookInstallStatus['agent'][] =
   REMOTE_MANAGED_HOOK_INSTALLERS.map(([agent]) => agent)

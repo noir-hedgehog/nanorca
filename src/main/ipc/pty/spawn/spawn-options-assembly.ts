@@ -101,19 +101,22 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
       terminalWindowsShell: effectiveWindowsShell
     })
   )
-  const openCodeLaunch = await prepareOpenCodePtyLaunch({
-    command: input.launchCommand,
-    agent: launchAgent,
-    env: input.env,
-    envToDelete: input.envToDelete,
-    cwd: input.cwd,
-    connectionId,
-    isFreshLaunch: !input.preAdoptedStablePane && input.launchCommand !== undefined,
-    shell,
-    ...(input.codexRuntime === 'wsl'
-      ? { wsl: { distro: input.expectedWslDistro ?? undefined } }
-      : {})
-  })
+  const openCodeLaunch =
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? { env: input.env, command: input.launchCommand }
+      : await prepareOpenCodePtyLaunch({
+          command: input.launchCommand,
+          agent: launchAgent,
+          env: input.env,
+          envToDelete: input.envToDelete,
+          cwd: input.cwd,
+          connectionId,
+          isFreshLaunch: !input.preAdoptedStablePane && input.launchCommand !== undefined,
+          shell,
+          ...(input.codexRuntime === 'wsl'
+            ? { wsl: { distro: input.expectedWslDistro ?? undefined } }
+            : {})
+        })
   const settings = input.getSettings?.()
   const env = { ...openCodeLaunch.env }
   const inlineImagesEnabled = applyTerminalImageEnvironment(

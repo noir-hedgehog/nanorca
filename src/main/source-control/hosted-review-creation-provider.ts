@@ -121,24 +121,29 @@ export async function isProviderAuthenticated(
   executionHostId: ExecutionHostId,
   options: HostedReviewExecutionOptions = {}
 ): Promise<boolean> {
-  if (provider === 'azure-devops') {
-    return (
-      await import('../azure-devops/pull-request-creation')
-    ).isAzureDevOpsReviewCreationAuthenticated()
+  if (process.env.ORCA_SLIM_SERVER === '1' && provider !== 'github') {
+    return false
   }
-  if (provider === 'gitea') {
-    return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    if (provider === 'azure-devops') {
+      return (
+        await import('../azure-devops/pull-request-creation')
+      ).isAzureDevOpsReviewCreationAuthenticated()
+    }
+    if (provider === 'gitea') {
+      return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
+    }
+    if (provider === 'bitbucket') {
+      // Bitbucket authentication must not fall through to GitHub login requirements.
+      return (
+        await import('../bitbucket/pull-request-creation')
+      ).isBitbucketReviewCreationAuthenticated()
+    }
+    // Only CLI-backed providers need host-routed Git reads; their CLIs run here. Token-backed providers do not touch the repo.
+    const connectionId = hostedReviewSshConnectionId(executionHostId)
+    if (provider === 'gitlab') {
+      return isGitLabAuthenticated(repoPath, connectionId, options)
+    }
   }
-  if (provider === 'bitbucket') {
-    // Bitbucket authentication must not fall through to GitHub login requirements.
-    return (
-      await import('../bitbucket/pull-request-creation')
-    ).isBitbucketReviewCreationAuthenticated()
-  }
-  // Only CLI-backed providers need host-routed Git reads; their CLIs run here. Token-backed providers do not touch the repo.
-  const connectionId = hostedReviewSshConnectionId(executionHostId)
-  if (provider === 'gitlab') {
-    return isGitLabAuthenticated(repoPath, connectionId, options)
-  }
-  return isGitHubAuthenticated(repoPath, connectionId, options)
+  return isGitHubAuthenticated(repoPath, hostedReviewSshConnectionId(executionHostId), options)
 }

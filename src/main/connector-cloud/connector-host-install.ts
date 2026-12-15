@@ -4,7 +4,7 @@ import { withBotsCloudClient } from './bots-cloud-client'
 import { createConnectorCloud } from './connector-cloud-install'
 import { ConnectorGitHubInstallations } from './connector-github-installations'
 import { ConnectorBotGoogle } from './connector-bot-google'
-import { getGoogleConnect } from '../google/google-connect'
+import { getGoogleConnect } from '../google/google-connect-slot'
 import { onGoogleAccountWritten } from '../google/google-credential-store'
 import type { ConnectorRuntimeKind } from './connector-machine'
 import { connectorAccount, connectorAccountCloudCall } from './connector-token-mint'
@@ -136,7 +136,9 @@ export function installConnectorHost({
       () => webhooks.stop(),
       () => composio.stop(),
       // A sign-in or sign-out writes an account; Google on, its accounts or a share is a bot write.
-      onGoogleAccountWritten(() => void google.refresh()),
+      ...(process.env.ORCA_SLIM_SERVER === '1'
+        ? []
+        : [onGoogleAccountWritten(() => void google.refresh())]),
       onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
         connector.helloInputsChanged()
         runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })
@@ -273,11 +275,16 @@ export function installConnectorHost({
   })
   // Connect Linear's login lasts a day: refresh it after startup's rush, and on wake where the host says.
   const refreshLinearLogins = () => {
-    void import('../linear/accounts/linear-login-refresh')
-      .then(({ refreshDueLinearLogins }) => refreshDueLinearLogins())
-      .catch((error: unknown) => console.warn('[linear] login refresh failed', error))
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      void import('../linear/accounts/linear-login-refresh')
+        .then(({ refreshDueLinearLogins }) => refreshDueLinearLogins())
+        .catch((error: unknown) => console.warn('[linear] login refresh failed', error))
+    }
   }
-  setTimeout(refreshLinearLogins, LINEAR_LOGIN_REFRESH_DELAY_MS).unref?.()
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    setTimeout(refreshLinearLogins, LINEAR_LOGIN_REFRESH_DELAY_MS).unref?.()
+  }
+
   return {
     gitHubInstallations,
     refreshLinearLogins,

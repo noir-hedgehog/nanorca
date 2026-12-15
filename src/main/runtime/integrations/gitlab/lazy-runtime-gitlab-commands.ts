@@ -26,13 +26,16 @@ export class LazyRuntimeGitLabQueryCommands implements GitLabQuerySurface {
   constructor(private readonly deps: RuntimeGitLabQueryCommandsDeps) {}
 
   private load(): Promise<RuntimeGitLabQueryCommands> {
-    return (this.instancePromise ??= import('./runtime-gitlab-query-commands')
-      .then(({ RuntimeGitLabQueryCommands: Ctor }) => new Ctor(this.deps))
-      .catch((error: unknown) => {
-        // A transient import failure must not pin every later call to the same rejection.
-        this.instancePromise = null
-        throw error
-      }))
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      return (this.instancePromise ??= import('./runtime-gitlab-query-commands')
+        .then(({ RuntimeGitLabQueryCommands: Ctor }) => new Ctor(this.deps))
+        .catch((error: unknown) => {
+          // A transient import failure must not pin every later call to the same rejection.
+          this.instancePromise = null
+          throw error
+        }))
+    }
+    return Promise.reject(new Error('GitLab unavailable on this server.'))
   }
 
   listGitLabRepoWorkItems: GitLabQuerySurface['listGitLabRepoWorkItems'] = async (...args) =>
@@ -75,13 +78,16 @@ export class LazyRuntimeGitLabMutationCommands implements GitLabMutationSurface 
   constructor(private readonly deps: RuntimeGitLabMutationCommandsDeps) {}
 
   private load(): Promise<RuntimeGitLabMutationCommands> {
-    return (this.instancePromise ??= import('./runtime-gitlab-mutation-commands')
-      .then(({ RuntimeGitLabMutationCommands: Ctor }) => new Ctor(this.deps))
-      .catch((error: unknown) => {
-        // A transient import failure must not pin every later call to the same rejection.
-        this.instancePromise = null
-        throw error
-      }))
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      return (this.instancePromise ??= import('./runtime-gitlab-mutation-commands')
+        .then(({ RuntimeGitLabMutationCommands: Ctor }) => new Ctor(this.deps))
+        .catch((error: unknown) => {
+          // A transient import failure must not pin every later call to the same rejection.
+          this.instancePromise = null
+          throw error
+        }))
+    }
+    return Promise.reject(new Error('GitLab unavailable on this server.'))
   }
 
   createGitLabRepoIssue: GitLabMutationSurface['createGitLabRepoIssue'] = async (...args) =>

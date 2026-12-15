@@ -23,6 +23,9 @@ import { requireTeamSharing } from './bots-caller-gates'
 import { withHostCloudClient } from './bots-slack'
 
 function assertConnectSourceAllowed(source: ConnectorConnectSource): void {
+  if (process.env.ORCA_SLIM_SERVER === '1' && source === 'linear') {
+    throw new InvalidArgumentError('Linear unavailable on this server.')
+  }
   if (source === 'slack') {
     requireTeamSharing()
   }

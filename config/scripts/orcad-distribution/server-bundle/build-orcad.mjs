@@ -346,8 +346,16 @@ if (process.env.ORCA_SLIM_SERVER === '1') {
     )
   ].sort()
   writeFileSync(join(OUT_DIR, '..', 'slim-modules.json'), JSON.stringify(modules, null, 2))
+  // Catch both RPC registrations and optional implementations reached via unrelated host imports.
+  const removedServices = [
+    /^src\/main\/runtime\/rpc\/methods\/(?:google(?:[.-]|\/)|bots-google-setup|bots-linear|source-control\/(?:gitlab|bitbucket)\/|integrations\/(?:jira|linear)\/)/,
+    /^src\/main\/(?:google\/(?:google-api-client|google-trigger-checker|google-connect)\.ts|speech\/(?:model-manager|stt-service)\.ts|runtime\/desktop-browser-bridge\/desktop-browser-bridge-route\.ts)/,
+    /^src\/main\/(?:pi\/managed-extensions|opencode\/(?:text-tasks|status-hooks\/plugin-source))\//,
+    /^src\/main\/(?:gitlab\/merge-requests\/merge-request-creation|(?:bitbucket|azure-devops|gitea)\/pull-request-creation)\.ts$/
+  ]
   const forbidden = modules.filter(
     (m) =>
+      removedServices.some((pattern) => pattern.test(m)) ||
       /\/(?:orcad-emulator-bridge|emulator-bridge|runtime-emulator-commands|runtime-mobile-(?:dictation-controller|speech-catalog)|runtime-browser-screencast-controller)\.ts$/.test(
         m
       ) ||

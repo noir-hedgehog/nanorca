@@ -30,30 +30,33 @@ export function disposeLoadedWslHookRelays(options?: { permanent?: boolean }): v
 }
 
 export function loadWslHookRelayManager(): Promise<WslHookRelayManager> {
-  if (loadedManager) {
-    return Promise.resolve(loadedManager)
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    if (loadedManager) {
+      return Promise.resolve(loadedManager)
+    }
+    if (!pendingManager) {
+      const pending = import('./wsl-hook-relay-manager')
+        .then(({ wslHookRelayManager }) => {
+          if (settingsResolver) {
+            wslHookRelayManager.setManagedHookSettingsResolver(settingsResolver)
+          }
+          if (permanentlyDisposed) {
+            wslHookRelayManager.disposeAll()
+          }
+          loadedManager = wslHookRelayManager
+          return wslHookRelayManager
+        })
+        .catch((error: unknown) => {
+          if (pendingManager === pending) {
+            pendingManager = null
+          }
+          throw error
+        })
+      pendingManager = pending
+    }
+    return pendingManager
   }
-  if (!pendingManager) {
-    const pending = import('./wsl-hook-relay-manager')
-      .then(({ wslHookRelayManager }) => {
-        if (settingsResolver) {
-          wslHookRelayManager.setManagedHookSettingsResolver(settingsResolver)
-        }
-        if (permanentlyDisposed) {
-          wslHookRelayManager.disposeAll()
-        }
-        loadedManager = wslHookRelayManager
-        return wslHookRelayManager
-      })
-      .catch((error: unknown) => {
-        if (pendingManager === pending) {
-          pendingManager = null
-        }
-        throw error
-      })
-    pendingManager = pending
-  }
-  return pendingManager
+  return Promise.reject(new Error('WSL relay unavailable on this server.'))
 }
 
 export async function awaitWslAgentPluginGuestReadiness(
@@ -62,11 +65,13 @@ export async function awaitWslAgentPluginGuestReadiness(
   if (!args.isWsl) {
     return
   }
-  // Load through the owner so the singleton carries the real settings resolver and
-  // dispose/resume can see it; the bare singleton would treat null settings as hooks-on.
-  const [readiness, manager] = await Promise.all([
-    import('./wsl-agent-plugin-readiness'),
-    loadWslHookRelayManager()
-  ])
-  await readiness.awaitExplicitAgentPluginGuestReadiness({ manager, ...args })
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    // Load through the owner so the singleton carries the real settings resolver and
+    // dispose/resume can see it; the bare singleton would treat null settings as hooks-on.
+    const [readiness, manager] = await Promise.all([
+      import('./wsl-agent-plugin-readiness'),
+      loadWslHookRelayManager()
+    ])
+    await readiness.awaitExplicitAgentPluginGuestReadiness({ manager, ...args })
+  }
 }

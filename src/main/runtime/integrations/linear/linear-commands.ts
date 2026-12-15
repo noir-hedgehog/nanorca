@@ -16,43 +16,46 @@ export abstract class OrcaRuntimeWithLinearCommands extends OrcaRuntimeWithRepos
   private linearCommandsPromise: Promise<RuntimeLinearCommands> | null = null
 
   loadLinearCommands(): Promise<RuntimeLinearCommands> {
-    if (this.linearCommandsInstance) {
-      return Promise.resolve(this.linearCommandsInstance)
-    }
-    if (!this.linearCommandsPromise) {
-      this.linearCommandsPromise = import('./runtime-linear-connection-commands')
-        .then(({ RuntimeLinearCommands }) => {
-          this.linearCommandsInstance = new RuntimeLinearCommands({
-            runtimeAvailable: () => this.store !== null,
-            showTerminal: (handle) => this.showTerminal(handle),
-            resolveWorkspaceSelector: (selector) => this.resolveWorkspaceSelector(selector),
-            listResolvedWorktrees: () => this.listResolvedWorktrees(),
-            setWorktreeMeta: (worktree, meta) => {
-              const target = worktreeRowTarget(this.store!, worktree)
-              const current =
-                target && readWorktreeMetaForHost(this.store!, target.id, target.hostId)
-              // A relink (issue, workspace or organization) that landed during the async lookup wins.
-              if (
-                target &&
-                current &&
-                current.linkedLinearIssue === worktree.linkedLinearIssue &&
-                (current.linkedLinearIssueWorkspaceId ?? null) ===
-                  (worktree.linkedLinearIssueWorkspaceId ?? null) &&
-                (current.linkedLinearIssueOrganizationUrlKey ?? null) ===
-                  (worktree.linkedLinearIssueOrganizationUrlKey ?? null)
-              ) {
-                this.store!.setWorktreeMeta(target, meta)
-              }
-            },
-            emitClientEvent: (event) => this.emitClientEvent(event)
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      if (this.linearCommandsInstance) {
+        return Promise.resolve(this.linearCommandsInstance)
+      }
+      if (!this.linearCommandsPromise) {
+        this.linearCommandsPromise = import('./runtime-linear-connection-commands')
+          .then(({ RuntimeLinearCommands }) => {
+            this.linearCommandsInstance = new RuntimeLinearCommands({
+              runtimeAvailable: () => this.store !== null,
+              showTerminal: (handle) => this.showTerminal(handle),
+              resolveWorkspaceSelector: (selector) => this.resolveWorkspaceSelector(selector),
+              listResolvedWorktrees: () => this.listResolvedWorktrees(),
+              setWorktreeMeta: (worktree, meta) => {
+                const target = worktreeRowTarget(this.store!, worktree)
+                const current =
+                  target && readWorktreeMetaForHost(this.store!, target.id, target.hostId)
+                // A relink (issue, workspace or organization) that landed during the async lookup wins.
+                if (
+                  target &&
+                  current &&
+                  current.linkedLinearIssue === worktree.linkedLinearIssue &&
+                  (current.linkedLinearIssueWorkspaceId ?? null) ===
+                    (worktree.linkedLinearIssueWorkspaceId ?? null) &&
+                  (current.linkedLinearIssueOrganizationUrlKey ?? null) ===
+                    (worktree.linkedLinearIssueOrganizationUrlKey ?? null)
+                ) {
+                  this.store!.setWorktreeMeta(target, meta)
+                }
+              },
+              emitClientEvent: (event) => this.emitClientEvent(event)
+            })
+            return this.linearCommandsInstance
           })
-          return this.linearCommandsInstance
-        })
-        .catch((error: unknown) => {
-          this.linearCommandsPromise = null
-          throw error
-        })
+          .catch((error: unknown) => {
+            this.linearCommandsPromise = null
+            throw error
+          })
+      }
+      return this.linearCommandsPromise
     }
-    return this.linearCommandsPromise
+    return Promise.reject(new Error('Linear unavailable on this server.'))
   }
 }

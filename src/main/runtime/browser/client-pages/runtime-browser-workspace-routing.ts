@@ -117,29 +117,32 @@ export abstract class OrcaRuntimeWithBrowserWorkspaceRouting extends OrcaRuntime
     params: unknown,
     caller: RpcContext['caller']
   ): Promise<ClientHostedBrowserRpcRoute> {
-    return routeRuntimeBrowserClientAutomation({
-      method,
-      params,
-      caller,
-      pages: getRuntimeBrowserPageRegistry(this),
-      leases: getBrowserHostLeaseRegistry(this),
-      hasLocalBrowser: () =>
-        Boolean(this.hasAuthoritativeWindow()) ||
-        Boolean(this.offscreenBrowserBackend) ||
-        runtimeBrowserCommandsFactoryIsAvailable() ||
-        (isDesktopBrowserBridgeHostEnabled() &&
-          Boolean(peekDesktopBrowserBridgeRegistry(this)?.hasAttachment())),
-      canPlacePairedPage: () =>
-        canPlacePairedPage({
-          getBrowserHostLeaseRegistry: () => getBrowserHostLeaseRegistry(this),
-          getBrowserHostRequestRegistry: () => getBrowserHostRequestRegistry(this)
-        }),
-      resolveExecutionHostKey: (id) => this.resolveBrowserExecutionHostKeyForWorkspace(id),
-      notifyPageList: (page) => this.notifyBrowserPageList(page),
-      resolveWorkspace: (selector) =>
-        resolveRemoteCliBrowserScopeSelector(selector) ?? this.resolveBrowserWorkspace(selector),
-      resolvePageAlias: (page, worktree) => this.resolveBrowserPageReference(page, worktree)
-    })
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      return routeRuntimeBrowserClientAutomation({
+        method,
+        params,
+        caller,
+        pages: getRuntimeBrowserPageRegistry(this),
+        leases: getBrowserHostLeaseRegistry(this),
+        hasLocalBrowser: () =>
+          Boolean(this.hasAuthoritativeWindow()) ||
+          Boolean(this.offscreenBrowserBackend) ||
+          runtimeBrowserCommandsFactoryIsAvailable() ||
+          (isDesktopBrowserBridgeHostEnabled() &&
+            Boolean(peekDesktopBrowserBridgeRegistry(this)?.hasAttachment())),
+        canPlacePairedPage: () =>
+          canPlacePairedPage({
+            getBrowserHostLeaseRegistry: () => getBrowserHostLeaseRegistry(this),
+            getBrowserHostRequestRegistry: () => getBrowserHostRequestRegistry(this)
+          }),
+        resolveExecutionHostKey: (id) => this.resolveBrowserExecutionHostKeyForWorkspace(id),
+        notifyPageList: (page) => this.notifyBrowserPageList(page),
+        resolveWorkspace: (selector) =>
+          resolveRemoteCliBrowserScopeSelector(selector) ?? this.resolveBrowserWorkspace(selector),
+        resolvePageAlias: (page, worktree) => this.resolveBrowserPageReference(page, worktree)
+      })
+    }
+    return Promise.resolve({ handled: false })
   }
 
   /** On orcad, sends this host's CLI browser commands to the desktop that opted in to serve them. */
@@ -148,22 +151,25 @@ export abstract class OrcaRuntimeWithBrowserWorkspaceRouting extends OrcaRuntime
     params: unknown,
     context: Pick<RpcContext, 'caller' | 'signal'>
   ): Promise<DesktopBrowserBridgeRoute> {
-    return routeDesktopBrowserBridgeRpc({
-      method,
-      params,
-      caller: context.caller,
-      signal: context.signal,
-      hostEnabled: isDesktopBrowserBridgeHostEnabled(),
-      registry: getDesktopBrowserBridgeRegistry(this),
-      // This runtime lists/retires desktop-hosted pages even while their desktop is gone, so those commands need no bridge.
-      localBrowserAvailable: () =>
-        runtimeBrowserCommandsFactoryIsAvailable() ||
-        getRuntimeBrowserPageRegistry(this).everyPage().length > 0 ||
-        canPlacePairedPage({
-          getBrowserHostLeaseRegistry: () => getBrowserHostLeaseRegistry(this),
-          getBrowserHostRequestRegistry: () => getBrowserHostRequestRegistry(this)
-        }),
-      resolveWorkspace: (selector) => this.resolveBrowserWorkspace(selector)
-    })
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      return routeDesktopBrowserBridgeRpc({
+        method,
+        params,
+        caller: context.caller,
+        signal: context.signal,
+        hostEnabled: isDesktopBrowserBridgeHostEnabled(),
+        registry: getDesktopBrowserBridgeRegistry(this),
+        // This runtime lists/retires desktop-hosted pages even while their desktop is gone, so those commands need no bridge.
+        localBrowserAvailable: () =>
+          runtimeBrowserCommandsFactoryIsAvailable() ||
+          getRuntimeBrowserPageRegistry(this).everyPage().length > 0 ||
+          canPlacePairedPage({
+            getBrowserHostLeaseRegistry: () => getBrowserHostLeaseRegistry(this),
+            getBrowserHostRequestRegistry: () => getBrowserHostRequestRegistry(this)
+          }),
+        resolveWorkspace: (selector) => this.resolveBrowserWorkspace(selector)
+      })
+    }
+    return Promise.resolve({ handled: false })
   }
 }

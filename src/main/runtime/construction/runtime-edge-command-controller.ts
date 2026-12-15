@@ -219,21 +219,24 @@ export class RuntimeEdgeCommandController {
   }
 
   private loadJira(): Promise<RuntimeJiraCommands> {
-    if (this.jiraInstance) {
-      return Promise.resolve(this.jiraInstance)
+    if (process.env.ORCA_SLIM_SERVER !== '1') {
+      if (this.jiraInstance) {
+        return Promise.resolve(this.jiraInstance)
+      }
+      if (!this.jiraPromise) {
+        this.jiraPromise = import('../integrations/jira/runtime-jira-commands')
+          .then(({ RuntimeJiraCommands }) => {
+            this.jiraInstance = new RuntimeJiraCommands(this.jiraHost)
+            return this.jiraInstance
+          })
+          .catch((error: unknown) => {
+            this.jiraPromise = null
+            throw error
+          })
+      }
+      return this.jiraPromise
     }
-    if (!this.jiraPromise) {
-      this.jiraPromise = import('../integrations/jira/runtime-jira-commands')
-        .then(({ RuntimeJiraCommands }) => {
-          this.jiraInstance = new RuntimeJiraCommands(this.jiraHost)
-          return this.jiraInstance
-        })
-        .catch((error: unknown) => {
-          this.jiraPromise = null
-          throw error
-        })
-    }
-    return this.jiraPromise
+    return Promise.reject(new Error('Jira unavailable on this server.'))
   }
 
   private loadEmulator(): Promise<RuntimeEmulatorCommands> {

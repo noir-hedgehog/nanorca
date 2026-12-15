@@ -7,6 +7,7 @@ import {
   textGenerationFailure,
   textGenerationFailureCodeFields
 } from '../../shared/text-generation/text-generation-failure-copy'
+import { isServerAgent } from '../../shared/agent-launch/catalog/server-agents'
 import { runClaudeGenerationAttempts } from '../../shared/text-generation/launch/claude-background-run-isolation'
 import { stripPrefilledReasoningPreamble } from '../../shared/source-control/ai/generation/commit-message-agent-output'
 import type { CommandTemplateBackslash } from '../../shared/source-control/ai/generation/commit-message-prompt'
@@ -51,6 +52,9 @@ export async function runGenerationRequest(input: {
   spawnAgent: SpawnSourceControlAgent
   shouldExecute?: () => boolean
 }): Promise<InternalTextGenerationResult> {
+  if (process.env.ORCA_SLIM_SERVER === '1' && !isServerAgent(input.params.agentId)) {
+    return { success: false, error: 'Unsupported generation agent on this server.' }
+  }
   const params = {
     ...input.params,
     backslash: commandBackslashMode(input.target),
@@ -111,7 +115,7 @@ export async function runGenerationRequest(input: {
           target: input.target,
           operation: input.operation
         })
-      : plan.openCodeTask
+      : process.env.ORCA_SLIM_SERVER !== '1' && plan.openCodeTask
         ? runOpenCodeTextTask({
             plan: plainPlan(plan),
             target: input.target,
@@ -174,6 +178,7 @@ export async function runGenerationRequest(input: {
     failedExit: (outcome) => (outcome.success ? undefined : outcome.failureOutput)
   })
   if (
+    process.env.ORCA_SLIM_SERVER !== '1' &&
     input.operation !== 'jira-issue-summary' &&
     !result.success &&
     input.params.agentId === 'opencode'
@@ -189,7 +194,11 @@ export async function runGenerationRequest(input: {
       result = await execute(retry)
     }
   }
-  if (!result.success && input.params.agentId === 'copilot') {
+  if (
+    process.env.ORCA_SLIM_SERVER !== '1' &&
+    !result.success &&
+    input.params.agentId === 'copilot'
+  ) {
     const retry = copilotUnavailableModelRetryPlan(plan, result.failureOutput)
     if (retry) {
       result = await execute(retry)

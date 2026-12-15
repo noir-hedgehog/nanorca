@@ -80,7 +80,9 @@ export function installOrcadOrcaAccount(
   // A rotation saved only in memory would be replayed after restart and end the session family.
   getAppEnvironment().onWillQuit(flushUnsavedCloudSessions)
   registerCleanup(() => installOrcaServerSignIn(null))
-  // No browser here: Google sign-in prints its link and takes the pasted address, or a paired desktop's.
-  installGoogleConnect(new GoogleConnect())
-  registerCleanup(() => installGoogleConnect(null))
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    // No browser here: Google sign-in prints its link and takes the pasted address, or a paired desktop's.
+    installGoogleConnect(new GoogleConnect())
+    registerCleanup(() => installGoogleConnect(null))
+  }
 }

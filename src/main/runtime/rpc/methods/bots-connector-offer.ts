@@ -137,6 +137,9 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
   handler: async ({ callerSessionId, source, workspace }, { runtime, pairedDeviceId }) => {
     runtime.bots.assertEnabled()
     const bot = offeringBot(runtime, callerSessionId, pairedDeviceId)
+    if (process.env.ORCA_SLIM_SERVER === '1' && (source === 'google' || source === 'linear')) {
+      throw new InvalidArgumentError('Connector unavailable on this server.')
+    }
     const signIn = signInOfferReply(
       bot,
       source,

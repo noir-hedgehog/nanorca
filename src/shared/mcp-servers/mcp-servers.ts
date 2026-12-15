@@ -74,6 +74,9 @@ export function normalizeMcpAgentId(agent: string): string {
 /** The agents whose terminal CLI reads only its own MCP file, so Orca keeps its servers there. */
 export const MCP_FILE_AGENTS = ['grok', 'cursor', 'droid', 'antigravity'] as const
 export type McpFileAgent = (typeof MCP_FILE_AGENTS)[number]
+// Keep the ledger schema stable when a server stops syncing a CLI's files.
+export const MCP_FILE_SYNC_AGENTS: readonly McpFileAgent[] =
+  process.env.ORCA_SLIM_SERVER === '1' ? ['cursor'] : MCP_FILE_AGENTS
 /** Per agent, whether the user let Orca keep its servers in that agent's file. */
 export type McpAgentFiles = Record<McpFileAgent, boolean>
 

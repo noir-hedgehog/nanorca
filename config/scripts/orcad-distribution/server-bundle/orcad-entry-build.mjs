@@ -23,16 +23,16 @@ const slimEntries = {
     builder.onResolve(
       {
         filter:
-          /\/(?:bot-tools-claude-check|claude\/command-catalog\/claude-command-catalog-probe|claude\/model-catalog\/claude-model-catalog-probe|structured-claude-runtime-adapter|pi\/rpc-runtime-(?:registration|metadata)|claude\/structured\/.*|opencode\/acp\/opencode-acp-connection|lazy-browser-rpc-method-groups|orcad-speech-services|orcad-browser-startup)$/
+          /\/(?:bot-tools-claude-check|claude\/command-catalog\/claude-command-catalog-probe|claude\/model-catalog\/claude-model-catalog-probe|structured-claude-runtime-adapter|pi\/rpc-runtime-(?:registration|metadata)|claude\/structured\/.*|opencode\/acp\/opencode-acp-connection|lazy-browser-rpc-method-groups|orcad-browser-startup|bots-linear|bots-google-setup|bots-google-setup-saved-key|google-trigger-runtime|google-connect|opencode-status-plugin-startup-refresh|opencode-text-task|(?:amp|antigravity|claude|codebuddy|command-code|copilot|devin|droid|gemini|grok|hermes|jcode|kimi|kiro|muse|openclaude|qoder|qwen-code|zcode|mimo|status-hooks)\/hook-service|terminal-mcp-(?:pi-adapter|claude-adapters)|titlebar-extension-service|desktop-browser-bridge-route|runtime-browser-client-automation|opencode-pty-launch|opencode-startup-prompt-installer|opencode-config|(?:gitea|bitbucket|azure-devops)\/client)$/
       },
       async (args) => {
-        if (args.pluginData?.checked) {
+        if (args.pluginData?.checked === args.path) {
           return
         }
         const result = await builder.resolve(args.path, {
           resolveDir: args.resolveDir,
           kind: args.kind,
-          pluginData: { checked: true }
+          pluginData: { checked: args.path }
         })
         return { ...result, sideEffects: false }
       }
@@ -40,7 +40,7 @@ const slimEntries = {
     builder.onLoad(
       {
         filter:
-          /[\\/](?:acp-launch-registry|managed-agent-cli-definitions|orcad-structured-provider-smoke)\.ts$/
+          /[\\/](?:acp-launch-registry|managed-agent-hook-registry|managed-agent-cli-definitions|orcad-structured-provider-smoke)\.ts$/
       },
       async ({ path }) => ({
         contents: await readFile(path.replace(/\.ts$/, '.slim.ts'), 'utf8'),
