@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Package the server separately from its compatibility launcher.
+import { ORCAD_ARTIFACTS } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
@@ -217,7 +218,11 @@ const emojiDatasetOutput = join(OUT_DIR, ORCAD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDatasetOutput), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDatasetOutput)
 // The desktop template omits it: ~10 MB per target, and orcad already treats it as optional.
-if (existsSync(AGENT_BROWSER_SOURCE) && process.env.ORCAD_OMIT_AGENT_BROWSER !== '1') {
+if (
+  process.env.ORCA_SLIM_SERVER !== '1' &&
+  existsSync(AGENT_BROWSER_SOURCE) &&
+  process.env.ORCAD_OMIT_AGENT_BROWSER !== '1'
+) {
   copyFileSync(AGENT_BROWSER_SOURCE, AGENT_BROWSER_OUTPUT)
   if (!targetIsWindows) {
     chmodSync(AGENT_BROWSER_OUTPUT, 0o755)
@@ -239,15 +244,19 @@ if (existsSync(AGENT_BROWSER_SOURCE) && process.env.ORCAD_OMIT_AGENT_BROWSER !==
 cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(OUT_DIR, 'ripgrep', 'licenses'), {
   recursive: true
 })
-cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(OUT_DIR, 'native-chat-visuals'), {
-  recursive: true
-})
-for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
-  mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
-  copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
+if (process.env.ORCA_SLIM_SERVER !== '1') {
+  cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(OUT_DIR, 'native-chat-visuals'), {
+    recursive: true
+  })
+  for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
+    mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
+    copyFileSync(
+      join(ROOT, 'native', ...artifact.split('/')),
+      join(OUT_DIR, ...artifact.split('/'))
+    )
+  }
+  stageOrcadMobileWebBundle(OUT_DIR)
 }
-stageOrcadMobileWebBundle(OUT_DIR)
-
 // Build children individually to land flat beside orcad.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
 function buildForkedChild(entryPoint, outfile) {
   return build({
@@ -272,9 +281,15 @@ function buildForkedChild(entryPoint, outfile) {
 }
 
 const childResults = await Promise.all(
-  Object.values(ORCAD_CHILD_ENTRY_POINTS).map((entryPoint) =>
-    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, orcadChildOutputFilename(entryPoint)))
-  )
+  Object.values(ORCAD_CHILD_ENTRY_POINTS)
+    .filter(
+      (entry) =>
+        process.env.ORCA_SLIM_SERVER !== '1' ||
+        ORCAD_ARTIFACTS.some((a) => a.filename === orcadChildOutputFilename(entry))
+    )
+    .map((entryPoint) =>
+      buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, orcadChildOutputFilename(entryPoint)))
+    )
 )
 
 const result = await buildOrcadEntry(SERVER_OUT_FILE)
@@ -318,6 +333,28 @@ const electronImporters = collectImporters(
   metafiles,
   (specifier) => specifier === 'electron' || specifier.startsWith('electron/')
 )
+if (process.env.ORCA_SLIM_SERVER === '1') {
+  const modules = [
+    ...new Set(
+      metafiles.flatMap((m) =>
+        Object.values(m.outputs).flatMap((o) =>
+          Object.entries(o.inputs)
+            .filter(([, value]) => value.bytesInOutput > 0)
+            .map(([key]) => key)
+        )
+      )
+    )
+  ].sort()
+  writeFileSync(join(OUT_DIR, '..', 'slim-modules.json'), JSON.stringify(modules, null, 2))
+  const forbidden = modules.filter((m) =>
+    /@anthropic-ai\/claude-agent-sdk|\/(?:pi\/rpc-runtime-registration|claude\/structured\/(?:claude-structured-session-adapter|dispatch\/claude-structured-dispatch\.|startup\/claude-structured-session-|turns\/claude-structured-turn)|(?!cursor\/|dsh\/)[^/]+\/[^/]+-acp-launch-spec\.ts|runtime\/rpc\/methods\/(?:browser|computer|speech|emulator)\/|opencode\/acp\/opencode-acp-connection|speech\/stt-worker\.|computer\/computer-sidecar\.)/.test(
+      m
+    )
+  )
+  if (forbidden.length) {
+    throw new Error(`Unexpected slim modules: ${forbidden.join(', ')}`)
+  }
+}
 const sqliteImporters = collectImporters(metafiles, (specifier) => specifier === 'node:sqlite')
 // A bundled UMD factory keeps its relative requires, which fail beside the single-file bundle (#33592).
 const umdInputs = metafiles.flatMap((metafile) =>

@@ -102,6 +102,19 @@ export function joinedTurnSections(
 }
 
 export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
+  if (process.env.ORCA_SLIM_SERVER === '1') {
+    return {
+      recentChats: async () => null,
+      turnNote: async (sessionId, botId, message) => {
+        const text = botTurnAskerLine(
+          sources.audience(sessionId),
+          botMessageTypist(sources.bot(botId), message?.typedBy),
+          sources.agent(botId, sessionId)
+        )
+        return text ? { text, given: () => undefined } : null
+      }
+    }
+  }
   const unansweredQuestionNote = createBotUnansweredQuestionNote(sources.endedTurns)
   // A slow or failed read keeps what the chat last got (undefined).
   const activeWorkSlot = (

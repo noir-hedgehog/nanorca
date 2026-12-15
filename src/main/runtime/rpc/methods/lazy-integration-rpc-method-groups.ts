@@ -32,11 +32,18 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
       ...GOOGLE_WRITE_METHODS
     ]
   }),
-  prefixRpcMethodGroup(
-    ['emulator.'],
-    async () => (await import('./emulator/emulator')).EMULATOR_METHODS
-  ),
-  prefixRpcMethodGroup(['speech.'], async () => (await import('./speech/speech')).SPEECH_METHODS),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        prefixRpcMethodGroup(
+          ['emulator.'],
+          async () => (await import('./emulator/emulator')).EMULATOR_METHODS
+        ),
+        prefixRpcMethodGroup(
+          ['speech.'],
+          async () => (await import('./speech/speech')).SPEECH_METHODS
+        )
+      ]),
   prefixRpcMethodGroup(
     ['gitlab.'],
     async () => (await import('./source-control/gitlab/gitlab')).GITLAB_METHODS
@@ -61,10 +68,14 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./integrations/jira/jira')).JIRA_METHODS,
     { streamingNames: ['jira.attachmentImage', 'jira.getIssueStream', 'jira.issueCommentsStream'] }
   ),
-  prefixRpcMethodGroup(
-    ['computer.'],
-    async () => (await import('./computer/computer')).COMPUTER_METHODS
-  ),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        prefixRpcMethodGroup(
+          ['computer.'],
+          async () => (await import('./computer/computer')).COMPUTER_METHODS
+        )
+      ]),
   prefixRpcMethodGroup(['automation.', 'runtime.automaticWork.'], async () => {
     const [{ AUTOMATION_METHODS }, { AUTOMATIC_WORK_METHODS }] = await Promise.all([
       import('./automations/automations'),

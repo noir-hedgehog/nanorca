@@ -27,89 +27,93 @@ import {
 // Host pollers own these keys; replies expose presence/protection only. Hosts without pollers refuse calls (including WSL).
 // Never overwrite keys sealed by another Orca app; forgetting them is allowed.
 export const USAGE_CREDENTIAL_METHODS = [
-  defineMethod({
-    name: 'accounts.minimaxCredentialsStatus',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: async (_, { runtime }) => {
-      runtime.requireUsageRateLimits()
-      return getMiniMaxCredentialsStatus()
-    }
-  }),
-  defineMethod({
-    name: 'accounts.minimaxSaveApiKey',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: UsageCredentialApiKeyParams,
-    handler: async ({ apiKey }, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      await assertMiniMaxCredentialOpensHere('apiKey')
-      return saveMiniMaxApiKeyCredential(rateLimits, apiKey)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.minimaxClearApiKey',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: null,
-    handler: async (_, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      return clearMiniMaxApiKeyCredential(rateLimits)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.minimaxSaveSessionCookie',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: UsageCredentialSessionCookieParams,
-    handler: async ({ cookie }, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      await assertMiniMaxCredentialOpensHere('cookie')
-      return saveMiniMaxSessionCookieCredential(rateLimits, cookie)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.minimaxClearSessionCookie',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: null,
-    handler: async (_, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      return clearMiniMaxSessionCookieCredential(rateLimits)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.zcodePlanCredentialsStatus',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: null,
-    handler: async (_, { runtime }) => {
-      runtime.requireUsageRateLimits()
-      return getZcodePlanCredentialsStatus()
-    }
-  }),
-  defineMethod({
-    name: 'accounts.zcodePlanSaveApiKey',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: UsageCredentialApiKeyParams,
-    handler: async ({ apiKey }, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      await assertZcodePlanApiKeyOpensHere()
-      return saveZcodePlanApiKeyCredential(rateLimits, apiKey)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.zcodePlanClearApiKey',
-    permission: 'accounts-admin',
-    share: 'not-shared',
-    params: null,
-    handler: async (_, { runtime }) => {
-      const rateLimits = runtime.requireUsageRateLimits()
-      return clearZcodePlanApiKeyCredential(rateLimits)
-    }
-  }),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        defineMethod({
+          name: 'accounts.minimaxCredentialsStatus',
+          permission: 'workspace',
+          share: 'not-shared',
+          params: null,
+          handler: async (_, { runtime }) => {
+            runtime.requireUsageRateLimits()
+            return getMiniMaxCredentialsStatus()
+          }
+        }),
+        defineMethod({
+          name: 'accounts.minimaxSaveApiKey',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: UsageCredentialApiKeyParams,
+          handler: async ({ apiKey }, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            await assertMiniMaxCredentialOpensHere('apiKey')
+            return saveMiniMaxApiKeyCredential(rateLimits, apiKey)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.minimaxClearApiKey',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: null,
+          handler: async (_, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            return clearMiniMaxApiKeyCredential(rateLimits)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.minimaxSaveSessionCookie',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: UsageCredentialSessionCookieParams,
+          handler: async ({ cookie }, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            await assertMiniMaxCredentialOpensHere('cookie')
+            return saveMiniMaxSessionCookieCredential(rateLimits, cookie)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.minimaxClearSessionCookie',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: null,
+          handler: async (_, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            return clearMiniMaxSessionCookieCredential(rateLimits)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.zcodePlanCredentialsStatus',
+          permission: 'workspace',
+          share: 'not-shared',
+          params: null,
+          handler: async (_, { runtime }) => {
+            runtime.requireUsageRateLimits()
+            return getZcodePlanCredentialsStatus()
+          }
+        }),
+        defineMethod({
+          name: 'accounts.zcodePlanSaveApiKey',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: UsageCredentialApiKeyParams,
+          handler: async ({ apiKey }, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            await assertZcodePlanApiKeyOpensHere()
+            return saveZcodePlanApiKeyCredential(rateLimits, apiKey)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.zcodePlanClearApiKey',
+          permission: 'accounts-admin',
+          share: 'not-shared',
+          params: null,
+          handler: async (_, { runtime }) => {
+            const rateLimits = runtime.requireUsageRateLimits()
+            return clearZcodePlanApiKeyCredential(rateLimits)
+          }
+        })
+      ]),
   defineMethod({
     name: 'accounts.deepseekCredentialsStatus',
     permission: 'workspace',

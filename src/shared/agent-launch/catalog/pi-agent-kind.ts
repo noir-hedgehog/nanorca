@@ -35,13 +35,21 @@ function getLaunchBinary(command: string): string {
     .replace(/\.(?:cmd|exe|sh)$/, '')
 }
 
-const PI_LAUNCH_BINARY = getLaunchBinary(TUI_AGENT_CONFIG.pi.launchCmd)
-const OMP_LAUNCH_BINARY = getLaunchBinary(TUI_AGENT_CONFIG.omp.launchCmd)
-const PRIME_AGENT_LAUNCH_BINARY = getLaunchBinary(TUI_AGENT_CONFIG['prime-agent'].launchCmd)
+const PI_LAUNCH_BINARY =
+  process.env.ORCA_SLIM_SERVER === '1' ? null : getLaunchBinary(TUI_AGENT_CONFIG.pi.launchCmd)
+const OMP_LAUNCH_BINARY =
+  process.env.ORCA_SLIM_SERVER === '1' ? null : getLaunchBinary(TUI_AGENT_CONFIG.omp.launchCmd)
+const PRIME_AGENT_LAUNCH_BINARY =
+  process.env.ORCA_SLIM_SERVER === '1'
+    ? null
+    : getLaunchBinary(TUI_AGENT_CONFIG['prime-agent'].launchCmd)
 
 export function detectExplicitPiAgentKindFromCommand(
   command: string | undefined
 ): PiAgentKind | null {
+  if (process.env.ORCA_SLIM_SERVER === '1') {
+    return null
+  }
   const launchCommand = extractAgentLaunchCommand(command ?? '')
   if (isFreshOmpLaunchCommand(launchCommand)) {
     return 'omp'

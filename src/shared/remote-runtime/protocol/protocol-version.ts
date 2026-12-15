@@ -75,7 +75,7 @@ export const SAVED_RESUME_ORIGIN_RUNTIME_CAPABILITY =
   'agent-session.saved-resume-origin.v1' as const
 
 // Individual protocol exports must not retain the unused host capability aggregate.
-export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
+const ALL_RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
   [
     ...EMULATOR_RUNTIME_CAPABILITIES,
     SAVED_RESUME_ORIGIN_RUNTIME_CAPABILITY,
@@ -109,5 +109,15 @@ export const RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     ...BOT_RUNTIME_CAPABILITIES,
     MCP_SERVERS_RUNTIME_CAPABILITY
   ] as const)()
+
+export const RUNTIME_CAPABILITIES =
+  process.env.ORCA_SLIM_SERVER === '1'
+    ? ALL_RUNTIME_CAPABILITIES.filter(
+        (capability) =>
+          !/^(?:browser|speech|computer|emulator|mobileWeb)\.|(?:^|[.-])(?:claude|pi-dialogs|copilot|antigravity|opencode)(?:[.-]|$)/i.test(
+            capability
+          )
+      )
+    : ALL_RUNTIME_CAPABILITIES
 
 export type RuntimeCapability = (typeof RUNTIME_CAPABILITIES)[number] | (string & {})

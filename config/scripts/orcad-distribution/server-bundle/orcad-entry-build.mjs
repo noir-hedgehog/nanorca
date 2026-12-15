@@ -14,6 +14,43 @@ const {
 } = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
 const { darkBuildDefines } = require('../../../dark-build-switches.cjs')
 
+const slimServer = process.env.ORCA_SLIM_SERVER === '1'
+const serverDefines = { 'process.env.ORCA_SLIM_SERVER': JSON.stringify(slimServer ? '1' : '0') }
+
+const slimEntries = {
+  name: 'server-modules',
+  setup(builder) {
+    builder.onResolve(
+      {
+        filter:
+          /\/(?:bot-tools-claude-check|claude\/command-catalog\/claude-command-catalog-probe|claude\/model-catalog\/claude-model-catalog-probe|structured-claude-runtime-adapter|pi\/rpc-runtime-(?:registration|metadata)|claude\/structured\/.*|opencode\/acp\/opencode-acp-connection|lazy-browser-rpc-method-groups|orcad-speech-services|orcad-browser-startup)$/
+      },
+      async (args) => {
+        if (args.pluginData?.checked) {
+          return
+        }
+        const result = await builder.resolve(args.path, {
+          resolveDir: args.resolveDir,
+          kind: args.kind,
+          pluginData: { checked: true }
+        })
+        return { ...result, sideEffects: false }
+      }
+    )
+    builder.onLoad(
+      {
+        filter:
+          /[\\/](?:acp-launch-registry|managed-agent-cli-definitions|orcad-structured-provider-smoke)\.ts$/
+      },
+      async ({ path }) => ({
+        contents: await readFile(path.replace(/\.ts$/, '.slim.ts'), 'utf8'),
+        loader: 'ts',
+        resolveDir: dirname(path)
+      })
+    )
+  }
+}
+
 export const ORCAD_ENTRY_POINT = 'src/main/orcad/main.ts'
 export const ORCAD_LAUNCHER_ENTRY_POINT = 'src/main/orcad/launcher.ts'
 export const ORCAD_SERVER_BUILD_TARGET = 'node24'
@@ -78,6 +115,7 @@ export const ORCAD_COMMONJS_MODULE_OPTIONS = {
     js: 'var __orcadModuleUrl = require("node:url").pathToFileURL(__filename).href;'
   },
   define: {
+    ...serverDefines,
     'import.meta.url': '__orcadModuleUrl',
     'import.meta.env.MODE': JSON.stringify(ORCAD_BUILD_MODE),
     // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
@@ -160,6 +198,7 @@ const foldOffLayoutOwnerSwitch = {
 
 // Every orcad bundle (server, children, CLI) must share these, or one ships a UMD build that cannot load (#33592).
 export const ORCAD_BUNDLE_PLUGINS = [
+  ...(slimServer ? [slimEntries] : []),
   jsoncParserEsm,
   externalNativeAddons,
   claudeSdkAsciiDeviceNames,
@@ -264,6 +303,7 @@ function buildOrcadEntryBundle(outfile, minify) {
 
 export function buildOrcadCli(outfile) {
   return build({
+    define: serverDefines,
     entryPoints: [join(root, 'src/cli/index.ts')],
     bundle: true,
     platform: 'node',

@@ -6,7 +6,7 @@ import type { OrcadFeature } from '../../startup/orcad-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
+import { refreshExplicitProviderUsage } from './refresh-explicit-provider-usage'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -17,7 +17,6 @@ import {
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
   ConsumeCodexResetCreditParams,
-  type ExplicitUsageRefreshProvider,
   ListAccountsParams,
   RemoveAccountParams,
   SelectAccountParams,
@@ -54,47 +53,6 @@ function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
   return rpcCallerOperationKey(caller)
 }
 
-async function refreshExplicitProviderUsage(
-  rateLimits: RateLimitService | null,
-  provider: ExplicitUsageRefreshProvider
-): Promise<void> {
-  if (!rateLimits) {
-    return
-  }
-  if (provider === 'claude' || provider === 'codex') {
-    const state = await rateLimits.getState()
-    await Promise.all(
-      provider === 'claude'
-        ? [
-            rateLimits.refreshClaudeForTarget(state.claudeTarget, true),
-            rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true)
-          ]
-        : [
-            rateLimits.refreshCodexForUser(state.codexTarget),
-            rateLimits.fetchInactiveCodexAccountsOnOpen()
-          ]
-    )
-    return
-  }
-  const byProvider: Record<
-    Exclude<ExplicitUsageRefreshProvider, 'claude' | 'codex'>,
-    () => Promise<unknown>
-  > = {
-    antigravity: async () => {
-      await rateLimits.refreshAntigravity({ allowDisabled: false })
-      void rateLimits.fetchInactiveAntigravityAccountsOnOpen(true).catch(() => {})
-    },
-    kimi: () => rateLimits.refreshKimi(),
-    grok: () => rateLimits.refreshGrok(),
-    cursor: () => rateLimits.refreshCursor(),
-    copilot: () => rateLimits.refreshCopilot(),
-    'opencode-go': () => rateLimits.refreshOpenCodeGo(),
-    zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
-  }
-  await byProvider[provider]()
-}
-
 const ACCOUNT_METHOD_DEFINITIONS = [
   // Only the owning desktop pushes this host's account launch environment, including WSL.
   defineMethod({
@@ -110,71 +68,83 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     }
   }),
   // Local only: sign-in opens claude auth login on the execution host.
-  defineMethod({
-    name: 'accounts.beginClaudeSignIn',
-    ...notShared('accounts-admin'),
-    params: BeginClaudeSignInParams,
-    handler: async (params, { runtime, clientKind }) => {
-      if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
-      }
-      return runtime.beginClaudeSignIn(params)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.finishClaudeSignIn',
-    ...notShared('accounts-admin'),
-    params: FinishClaudeSignInParams,
-    handler: async (params, { runtime, clientKind }) => {
-      if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
-      }
-      return runtime.finishClaudeSignIn(params)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.cancelClaudeSignIn',
-    ...notShared('accounts-admin'),
-    params: FinishClaudeSignInParams,
-    handler: async (params, { runtime, clientKind }) => {
-      if (clientKind !== undefined) {
-        throw new Error('Sign in on the Orca execution host.')
-      }
-      await runtime.cancelClaudeSignIn(params)
-      return {}
-    }
-  }),
-  defineMethod({
-    name: 'accounts.listData',
-    ...notShared('workspace'),
-    params: null,
-    handler: async (_, { runtime }) => runtime.getDataAccountsSnapshot()
-  }),
-  defineMethod({
-    name: 'accounts.addDataFromHome',
-    ...notShared('accounts-admin'),
-    params: AddDataAccountParams,
-    handler: async (params, { runtime, clientKind }) => {
-      if (clientKind !== undefined) {
-        throw new Error('Adding accounts is only available on the Orca host runtime.')
-      }
-      return runtime.addDataAccountFromHome(params.provider, params.sourceDataHome, params.label)
-    }
-  }),
-  defineMethod({
-    name: 'accounts.selectData',
-    ...notShared('accounts-admin'),
-    params: SelectDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.selectDataAccount(params.provider, params.accountId)
-  }),
-  defineMethod({
-    name: 'accounts.removeData',
-    ...notShared('accounts-admin'),
-    params: RemoveDataAccountParams,
-    handler: async (params, { runtime }) =>
-      runtime.removeDataAccount(params.provider, params.accountId)
-  }),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        defineMethod({
+          name: 'accounts.beginClaudeSignIn',
+          ...notShared('accounts-admin'),
+          params: BeginClaudeSignInParams,
+          handler: async (params, { runtime, clientKind }) => {
+            if (clientKind !== undefined) {
+              throw new Error('Sign in on the Orca execution host.')
+            }
+            return runtime.beginClaudeSignIn(params)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.finishClaudeSignIn',
+          ...notShared('accounts-admin'),
+          params: FinishClaudeSignInParams,
+          handler: async (params, { runtime, clientKind }) => {
+            if (clientKind !== undefined) {
+              throw new Error('Sign in on the Orca execution host.')
+            }
+            return runtime.finishClaudeSignIn(params)
+          }
+        }),
+        defineMethod({
+          name: 'accounts.cancelClaudeSignIn',
+          ...notShared('accounts-admin'),
+          params: FinishClaudeSignInParams,
+          handler: async (params, { runtime, clientKind }) => {
+            if (clientKind !== undefined) {
+              throw new Error('Sign in on the Orca execution host.')
+            }
+            await runtime.cancelClaudeSignIn(params)
+            return {}
+          }
+        })
+      ]),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        defineMethod({
+          name: 'accounts.listData',
+          ...notShared('workspace'),
+          params: null,
+          handler: async (_, { runtime }) => runtime.getDataAccountsSnapshot()
+        }),
+        defineMethod({
+          name: 'accounts.addDataFromHome',
+          ...notShared('accounts-admin'),
+          params: AddDataAccountParams,
+          handler: async (params, { runtime, clientKind }) => {
+            if (clientKind !== undefined) {
+              throw new Error('Adding accounts is only available on the Orca host runtime.')
+            }
+            return runtime.addDataAccountFromHome(
+              params.provider,
+              params.sourceDataHome,
+              params.label
+            )
+          }
+        }),
+        defineMethod({
+          name: 'accounts.selectData',
+          ...notShared('accounts-admin'),
+          params: SelectDataAccountParams,
+          handler: async (params, { runtime }) =>
+            runtime.selectDataAccount(params.provider, params.accountId)
+        }),
+        defineMethod({
+          name: 'accounts.removeData',
+          ...notShared('accounts-admin'),
+          params: RemoveDataAccountParams,
+          handler: async (params, { runtime }) =>
+            runtime.removeDataAccount(params.provider, params.accountId)
+        })
+      ]),
   defineMethod({
     name: 'accounts.list',
     ...notShared('workspace'),
@@ -196,13 +166,17 @@ const ACCOUNT_METHOD_DEFINITIONS = [
       return runtime.getAccountsSnapshot()
     }
   }),
-  defineMethod({
-    name: 'accounts.selectClaude',
-    ...notShared('accounts-admin'),
-    params: SelectClaudeAccountParams,
-    handler: async ({ accountId, ...options }, { runtime }) =>
-      runtime.selectClaudeAccount(accountId, options)
-  }),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        defineMethod({
+          name: 'accounts.selectClaude',
+          ...notShared('accounts-admin'),
+          params: SelectClaudeAccountParams,
+          handler: async ({ accountId, ...options }, { runtime }) =>
+            runtime.selectClaudeAccount(accountId, options)
+        })
+      ]),
   defineMethod({
     name: 'accounts.selectCodex',
     ...notShared('accounts-admin'),
@@ -224,13 +198,17 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async (params, { runtime }) =>
       runtime.consumeCodexRateLimitResetCredit(params.idempotencyKey, params.expectedScope)
   }),
-  CLAUDE_RESET_GRANT_METHOD,
-  defineMethod({
-    name: 'accounts.removeClaude',
-    ...notShared('accounts-admin'),
-    params: RemoveAccountParams,
-    handler: async (params, { runtime }) => runtime.removeClaudeAccount(params.accountId)
-  }),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        CLAUDE_RESET_GRANT_METHOD,
+        defineMethod({
+          name: 'accounts.removeClaude',
+          ...notShared('accounts-admin'),
+          params: RemoveAccountParams,
+          handler: async (params, { runtime }) => runtime.removeClaudeAccount(params.accountId)
+        })
+      ]),
   defineMethod({
     name: 'accounts.removeCodex',
     ...notShared('accounts-admin'),
@@ -238,16 +216,20 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async (params, { runtime }) => runtime.removeCodexAccount(params.accountId)
   }),
   ...ACCOUNT_RENAME_METHODS,
-  defineMethod({
-    name: 'accounts.addClaudeFromConfigDir',
-    ...notShared('accounts-admin'),
-    params: AddClaudeFromConfigDirParams,
-    handler: async () => {
-      throw new Error(
-        'Update the Orca CLI to add accounts. Importing Claude logins is no longer supported.'
-      )
-    }
-  }),
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [
+        defineMethod({
+          name: 'accounts.addClaudeFromConfigDir',
+          ...notShared('accounts-admin'),
+          params: AddClaudeFromConfigDirParams,
+          handler: async () => {
+            throw new Error(
+              'Update the Orca CLI to add accounts. Importing Claude logins is no longer supported.'
+            )
+          }
+        })
+      ]),
   defineMethod({
     name: 'accounts.addCodexFromHome',
     ...notShared('accounts-admin'),
@@ -267,8 +249,12 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     name: 'accounts.hostSignInStart',
     ...notShared('accounts-admin'),
     params: HostAccountSignInStartParams,
-    handler: async ({ provider, accountId }, ctx) =>
-      hostSignInFlows(ctx.runtime).start(signInOwner(ctx), provider, accountId)
+    handler: async ({ provider, accountId }, ctx) => {
+      if (process.env.ORCA_SLIM_SERVER === '1' && provider !== 'codex') {
+        throw new Error('Unsupported sign-in provider')
+      }
+      return hostSignInFlows(ctx.runtime).start(signInOwner(ctx), provider, accountId)
+    }
   }),
   defineMethod({
     name: 'accounts.hostSignInWait',

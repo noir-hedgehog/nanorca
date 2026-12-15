@@ -25,40 +25,45 @@ function resolvePiRpcCommandAsync(
   })
 }
 
-export const PI_RPC_RUNTIME_METADATA: StructuredAgentRuntimeMetadata = {
-  definition: PI_RPC_AGENT,
-  modelCatalog: (context) => ({
-    kind: 'probe',
-    // `get_available_models` marks no model as the one Pi runs by default.
-    listingNamesConfiguredModel: false,
-    probe: createPiModelCatalogProbe({
-      resolveEnvironment: () => context.environment.resolveAgentEnvironment('pi'),
-      resolveSavedEnvironment: () => context.environment.resolveAgentEnvironment('pi', true),
-      refreshEnvironmentAfterMiss: context.environment.refreshAfterMissingProgram,
-      ...(context.deps.resolveAgentCommandSettings
-        ? { resolveCommandSettings: context.deps.resolveAgentCommandSettings }
-        : {})
-    })
-  }),
-  transcriptImport: PI_TRANSCRIPT_IMPORT,
-  sessionHistory: PI_SESSION_HISTORY,
-  supportsLocation: supportsSupervisedProviderChildLocation,
-  launchCheck: {
-    resolveLaunch: async (env, commandSettings) => ({
-      ...(await resolvePiRpcCommandAsync(env, commandSettings)),
-      env
+export const PI_RPC_RUNTIME_METADATA: StructuredAgentRuntimeMetadata =
+  /* @__PURE__ */ createMetadata()
+
+function createMetadata(): StructuredAgentRuntimeMetadata {
+  return {
+    definition: PI_RPC_AGENT,
+    modelCatalog: (context) => ({
+      kind: 'probe',
+      // `get_available_models` marks no model as the one Pi runs by default.
+      listingNamesConfiguredModel: false,
+      probe: createPiModelCatalogProbe({
+        resolveEnvironment: () => context.environment.resolveAgentEnvironment('pi'),
+        resolveSavedEnvironment: () => context.environment.resolveAgentEnvironment('pi', true),
+        refreshEnvironmentAfterMiss: context.environment.refreshAfterMissingProgram,
+        ...(context.deps.resolveAgentCommandSettings
+          ? { resolveCommandSettings: context.deps.resolveAgentCommandSettings }
+          : {})
+      })
     }),
-    minimumVersions: PI_RPC_MINIMUM_VERSIONS
-  },
-  chatProgram: {
-    resolve: async (env, commandSettings) => ({
-      ...(await resolvePiRpcCommandAsync(env, commandSettings)),
-      env
-    })
-  },
-  resolveAccountHome: async ({ launchEnv }) =>
-    agentSessionAccountHome(
-      PI_RPC_AGENT,
-      launchEnv.PI_CODING_AGENT_DIR?.trim() || join(homedir(), '.pi', 'agent')
-    )
+    transcriptImport: PI_TRANSCRIPT_IMPORT,
+    sessionHistory: PI_SESSION_HISTORY,
+    supportsLocation: supportsSupervisedProviderChildLocation,
+    launchCheck: {
+      resolveLaunch: async (env, commandSettings) => ({
+        ...(await resolvePiRpcCommandAsync(env, commandSettings)),
+        env
+      }),
+      minimumVersions: PI_RPC_MINIMUM_VERSIONS
+    },
+    chatProgram: {
+      resolve: async (env, commandSettings) => ({
+        ...(await resolvePiRpcCommandAsync(env, commandSettings)),
+        env
+      })
+    },
+    resolveAccountHome: async ({ launchEnv }) =>
+      agentSessionAccountHome(
+        PI_RPC_AGENT,
+        launchEnv.PI_CODING_AGENT_DIR?.trim() || join(homedir(), '.pi', 'agent')
+      )
+  }
 }

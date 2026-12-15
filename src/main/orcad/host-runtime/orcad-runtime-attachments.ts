@@ -98,9 +98,11 @@ export async function startOrcadHostSearchAndModels(
   startAgentStateRulesLiveUpdates(store, (rules) =>
     console.info(`[orcad] agent state rules ${rules.version} (${rules.source})`)
   )
-  // Paired phones dictate through this host; keep its model loaded the same way the desktop does.
-  const { startSpeechModelWarmup } = await import('../../speech/speech-model-warmup')
-  startSpeechModelWarmup(store)
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    // Paired phones dictate through this host; keep its model loaded the same way the desktop does.
+    const { startSpeechModelWarmup } = await import('../../speech/speech-model-warmup')
+    startSpeechModelWarmup(store)
+  }
   return sessionSearch
 }
 

@@ -1,3 +1,4 @@
+import { isServerAgent } from '../../../shared/agent-launch/catalog/server-agents'
 import { delimiter } from 'node:path'
 import type {
   AiVaultAgent,
@@ -30,28 +31,34 @@ export async function discoverAiVaultSessionSources(args: {
 
   const [custom, agents] = await Promise.all([
     Promise.all([
-      ...opencodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-      ...zcodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-      ...hermesDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-      ...devinDatabaseDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-      ...antigravityDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
+      ...(process.env.ORCA_SLIM_SERVER === '1'
+        ? []
+        : [
+            ...opencodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
+            ...zcodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
+            ...hermesDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
+            ...devinDatabaseDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
+            ...antigravityDiscoveries(options, wslHomeDirs, limitPerAgent, issues)
+          ]),
       ...cursorAcpDiscoveries(options, wslHomeDirs, limitPerAgent, issues)
     ]),
     Promise.all(
-      Object.entries(AI_VAULT_AGENT_SOURCES).flatMap(([agent, source]) =>
-        source
-          ? [
-              agentDiscoveries(
-                agent as AiVaultAgent,
-                source,
-                options,
-                wslHomeDirs,
-                limitPerAgent,
-                issues
-              )
-            ]
-          : []
-      )
+      Object.entries(AI_VAULT_AGENT_SOURCES)
+        .filter(([agent]) => process.env.ORCA_SLIM_SERVER !== '1' || isServerAgent(agent))
+        .flatMap(([agent, source]) =>
+          source
+            ? [
+                agentDiscoveries(
+                  agent as AiVaultAgent,
+                  source,
+                  options,
+                  wslHomeDirs,
+                  limitPerAgent,
+                  issues
+                )
+              ]
+            : []
+        )
     )
   ])
   const native = [...custom, ...agents.flat()]

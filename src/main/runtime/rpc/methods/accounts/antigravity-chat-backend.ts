@@ -15,7 +15,7 @@ import {
   type LaunchEnvironmentSettings
 } from '../../../agent-session/launch/structured-agent-launch-support'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
-import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
+import { acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
 import { getProfileUserDataPath } from '../../../../orca-profiles/profile-storage-paths'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
@@ -39,10 +39,14 @@ const LAUNCH_HOME_WAIT_MS = 1_000
 
 /** The agy new chats on this host would run, found where launches look; bare when absent. */
 async function hostAgyInput(runtime: OrcaRuntimeService) {
+  const spec = acpLaunchSpecFor('antigravity')
+  if (!spec) {
+    return null
+  }
   const settings = runtime.requireStore().getSettings()
   const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
   // Someone is looking (a chat or Settings), so agy may be started once to answer.
-  return acpHostBackendInput(ANTIGRAVITY_LAUNCH_SPEC, env, getProfileUserDataPath(), settings, {
+  return acpHostBackendInput(spec, env, getProfileUserDataPath(), settings, {
     startsProgram: true
   })
 }

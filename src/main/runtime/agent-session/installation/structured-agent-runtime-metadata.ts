@@ -177,7 +177,9 @@ async function resolveCodexAccountHomePath(
 
 // One roster supplies both metadata readers and the host's synchronous adapter factories.
 export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] = [
-  { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : [{ kind: 'pi' as const, metadata: PI_RPC_RUNTIME_METADATA }]),
   {
     kind: 'codex',
     metadata: {
@@ -194,28 +196,34 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
         )
     }
   },
-  {
-    kind: 'claude',
-    metadata: {
-      definition: CLAUDE_STRUCTURED_AGENT,
-      chatProgram: cliChatProgram('claude'),
-      modelCatalog: claudeModelCatalogDiscovery,
-      ...CLAUDE_CLI_CONVERSATIONS,
-      supportsLocation: supportsClaudeStructuredLocation,
-      // Without a router a launch keeps the record's home (resolveClaudeStructuredLaunchHome).
-      launchFollowsSelection: () => getClaudeProfileRouter() !== undefined,
-      resolveAccountHome: async ({ launchEnv, location, purpose }, services) =>
-        agentSessionAccountHome(
-          CLAUDE_STRUCTURED_AGENT,
-          await resolveStructuredClaudeAccountHomePath({
-            launchEnv,
-            wslDistro: location?.wslDistro ?? null,
-            ...(purpose === 'launch' || purpose === 'identity' ? { purpose: 'identity' } : {}),
-            getClaudeConfigDirectory: services.getClaudeConfigDirectory
-          })
-        )
-    }
-  },
+  ...(process.env.ORCA_SLIM_SERVER === '1'
+    ? []
+    : ([
+        {
+          kind: 'claude',
+          metadata: {
+            definition: CLAUDE_STRUCTURED_AGENT,
+            chatProgram: cliChatProgram('claude'),
+            modelCatalog: claudeModelCatalogDiscovery,
+            ...CLAUDE_CLI_CONVERSATIONS,
+            supportsLocation: supportsClaudeStructuredLocation,
+            // Without a router a launch keeps the record's home (resolveClaudeStructuredLaunchHome).
+            launchFollowsSelection: () => getClaudeProfileRouter() !== undefined,
+            resolveAccountHome: async ({ launchEnv, location, purpose }, services) =>
+              agentSessionAccountHome(
+                CLAUDE_STRUCTURED_AGENT,
+                await resolveStructuredClaudeAccountHomePath({
+                  launchEnv,
+                  wslDistro: location?.wslDistro ?? null,
+                  ...(purpose === 'launch' || purpose === 'identity'
+                    ? { purpose: 'identity' }
+                    : {}),
+                  getClaudeConfigDirectory: services.getClaudeConfigDirectory
+                })
+              )
+          }
+        }
+      ] satisfies StructuredAgentRuntimeCatalogEntry[])),
   ...ACP_LAUNCH_SPECS.map((spec): StructuredAgentRuntimeCatalogEntry => ({
     kind: 'acp',
     metadata: acpMetadata(spec),

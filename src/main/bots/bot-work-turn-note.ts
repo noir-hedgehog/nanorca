@@ -25,6 +25,9 @@ export function cleanBotWorkText(text: string): string {
 }
 
 export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): string {
+  if (process.env.ORCA_SLIM_SERVER === '1') {
+    return ''
+  }
   const send = (dispatchId: string) =>
     `\`${BOT_ORCA_CLI} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {

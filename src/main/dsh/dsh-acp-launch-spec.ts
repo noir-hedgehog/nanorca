@@ -59,7 +59,11 @@ function dshInstallDirectories(input: {
       join(programFiles, 'DeepSeek Harness', 'resources', 'runtime', 'cli', 'bin')
     ]
   }
-  return [join(homePath, '.local', 'bin'), '/usr/local/bin']
+  return [
+    join(homePath, '.local', 'bin'),
+    '/usr/local/bin',
+    ...(process.env.ORCA_SLIM_SERVER === '1' ? [join(__dirname, '..', 'providers', 'bin')] : [])
+  ]
 }
 
 /** Redirects a listing session's persistence to Orca's temp folder so user history stays untouched. */

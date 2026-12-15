@@ -247,7 +247,9 @@ export async function buildBotBoundProjectInstructions(
 
   const sections: string[] = [
     `## Bound Project`,
-    `You are bound to the Orca project **${project.displayName}**. Use this project as your default repository context when answering questions or starting workers.`
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? project.displayName
+      : `You are bound to the Orca project **${project.displayName}**. Use this project as your default repository context when answering questions or starting workers.`
   ]
   if (memberLines.length > 0) {
     sections.push(`Repositories & folders:\n${memberLines.join('\n')}`)

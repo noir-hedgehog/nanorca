@@ -231,7 +231,8 @@ function createAcpAdapter(
       resolveLaunchArgs: () => deps.resolveLaunchArgs(spec.agent),
       connect:
         deps.openAcpConnection ??
-        (spec.agent === 'opencode' || spec.agent === 'opencode2'
+        (process.env.ORCA_SLIM_SERVER !== '1' &&
+        (spec.agent === 'opencode' || spec.agent === 'opencode2')
           ? createOpenCodeAcpConnection
           : createAcpAgentConnection),
       onChildWorkEvidence: (sessionId, evidence, producer) =>
@@ -278,11 +279,17 @@ function registrationWithAdapter(
   // Keep overrides visible through both the metadata and full-registration views.
   switch (entry.kind) {
     case 'pi':
-      return PI_RPC_RUNTIME_REGISTRATION
+      if (process.env.ORCA_SLIM_SERVER !== '1') {
+        return PI_RPC_RUNTIME_REGISTRATION
+      }
+      throw new Error('Provider not in server build')
     case 'codex':
       return Object.assign(entry.metadata, { createAdapter: createCodexAdapter })
     case 'claude':
-      return Object.assign(entry.metadata, { createAdapter: createClaudeAdapter })
+      if (process.env.ORCA_SLIM_SERVER !== '1') {
+        return Object.assign(entry.metadata, { createAdapter: createClaudeAdapter })
+      }
+      throw new Error('Provider not in server build')
     case 'acp':
       return Object.assign(entry.metadata, { createAdapter: createAcpAdapter(entry.spec) })
   }

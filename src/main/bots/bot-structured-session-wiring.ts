@@ -122,7 +122,9 @@ export function botStructuredSessionWiring(deps: {
     localBotHomeFilesystem,
     botFirstRun(botById, (botId) => deps.bots.endFirstRun(botId)),
     deps.chats,
-    (sessionId, message) => deps.work.turnNote(sessionId, message),
+    process.env.ORCA_SLIM_SERVER === '1'
+      ? async () => null
+      : (sessionId, message) => deps.work.turnNote(sessionId, message),
     deps.bots.memory,
     {
       projects: (botId) => {

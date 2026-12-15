@@ -246,7 +246,7 @@ export type OrcadArtifact = {
   optional?: boolean
 }
 
-export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
+const ALL_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: ORCAD_CLI_ENTRY_FILENAME },
   { filename: ORCAD_CLI_PACKAGE_FILENAME },
   { filename: ORCAD_LAUNCHER_FILENAME },
@@ -311,6 +311,20 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
   { filename: ORCAD_MOBILE_WEB_MANIFEST }
 ]
+
+const omitted = new Set([
+  'claude-profile-setup-worker-entry.js',
+  'claude-conversation-fork-worker-entry.js',
+  'stt-worker.js',
+  'browser-cookie-source-sites-worker-entry.js',
+  ORCAD_COMPUTER_SIDECAR_ENTRY,
+  ...ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
+  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS,
+  ORCAD_MOBILE_WEB_MANIFEST
+])
+
+const slim = process.env.ORCA_SLIM_SERVER === '1'
+export const ORCAD_ARTIFACTS = ALL_ARTIFACTS.filter((a) => !slim || !omitted.has(a.filename))
 
 /** Written after the artifacts, so it is never an input to its own hash. */
 export const ORCAD_VERSION_FILENAME = '.version'

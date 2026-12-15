@@ -148,7 +148,7 @@ export function automationDeadlinePrompt(
   expired = false
 ): string {
   const line = expired
-    ? `[Orca: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
+    ? `[Orca: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run${process.env.ORCA_SLIM_SERVER === '1' ? '' : ' — wait again, move the item, or close it'}.]`
     : waitedForEvent
       ? `[Orca: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
       : `[Orca: it is ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`

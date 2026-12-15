@@ -9,7 +9,7 @@ import { AI_VAULT_SERVICE_PROTOCOL_VERSION } from '../../../../src/main/ai-vault
 // Probe forks with shipped runtime’s execPath; judge exit code, never matched output.
 const PROBE = `
 const { fork } = require('node:child_process')
-const [entry, home, protocol] = process.argv.slice(2)
+const [entry, home, protocol, agent] = process.argv.slice(2)
 const fail = (code, message) => {
   console.error(message)
   process.exit(code)
@@ -39,7 +39,10 @@ child.on('message', (message) => {
     return
   }
   const sessions = message.type === 'result' ? pages : []
-  if (!sessions.some((session) => session.agent === 'claude' && session.sessionId === 'smoke-session')) {
+  if (agent === 'codex' && sessions.some(session => session.agent === 'claude')) {
+    fail(7, 'disabled scanner still active')
+  }
+  if (!sessions.some((session) => session.agent === agent && session.sessionId === 'smoke-session')) {
     fail(6, 'scan answered ' + JSON.stringify(message).slice(0, 2000))
   }
   child.removeAllListeners('exit')
@@ -50,7 +53,7 @@ child.send({ type: 'init', protocol: Number(protocol) })
 `
 
 /**
- * Fork the built session scanner child and list a seeded Claude session through it.
+ * Fork the built session scanner child and list a seeded session through it.
  * @param outDir - orcad output directory holding the entry.
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
@@ -70,6 +73,26 @@ export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60
         message: { role: 'user', content: 'smoke' }
       })}\n`
     )
+    const slim = process.env.ORCA_SLIM_SERVER === '1'
+    if (slim) {
+      const sessions = join(home, '.codex', 'sessions', '2026', '01', '01')
+      mkdirSync(sessions, { recursive: true })
+      const timestamp = '2026-01-01T00:00:00.000Z'
+      writeFileSync(
+        join(sessions, 'rollout-2026-01-01T00-00-00-smoke-session.jsonl'),
+        [
+          {
+            timestamp,
+            type: 'session_meta',
+            payload: { id: 'smoke-session', cwd: '/smoke', timestamp }
+          },
+          { timestamp, type: 'event_msg', payload: { type: 'user_message', message: 'smoke' } }
+        ]
+          .map((line) => JSON.stringify(line))
+          .concat('')
+          .join('\n')
+      )
+    }
     const probe = join(directory, 'probe.cjs')
     writeFileSync(probe, PROBE)
     const result = runProcessSync({
@@ -78,7 +101,8 @@ export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60
         probe,
         resolve(outDir, ORCAD_SESSION_SCANNER_SERVICE_ENTRY),
         home,
-        String(AI_VAULT_SERVICE_PROTOCOL_VERSION)
+        String(AI_VAULT_SERVICE_PROTOCOL_VERSION),
+        slim ? 'codex' : 'claude'
       ],
       env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
       timeoutMs,

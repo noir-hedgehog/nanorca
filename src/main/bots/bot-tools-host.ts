@@ -85,7 +85,7 @@ export function codexSession<T>(
 
 /** The tools the bot gets from its owner's own Claude Code or Codex config; none read for another agent. */
 export async function inheritedTools(cli: BotToolsHome): Promise<BotInheritedTool[]> {
-  if (cli.agent === 'claude') {
+  if (process.env.ORCA_SLIM_SERVER !== '1' && cli.agent === 'claude') {
     return await readClaudeInheritedTools(cli.accountHome)
   }
   if (cli.agent !== 'codex') {
@@ -150,7 +150,7 @@ export async function botToolProblems(
   }
   signal?.throwIfAborted()
   const launch = await cliWithLaunchTools(cli, servers)
-  if (cli.agent === 'claude') {
+  if (process.env.ORCA_SLIM_SERVER !== '1' && cli.agent === 'claude') {
     const checked = await claudeBotToolProblems(launch.cli, launch.tools, signal)
     return { ...withRelayProblems(cli, servers, redactBotToolProblems(checked, servers)), ...taken }
   }

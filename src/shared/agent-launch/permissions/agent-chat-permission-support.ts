@@ -1,3 +1,4 @@
+import { SERVER_AGENTS } from '../catalog/server-agents'
 import type {
   AgentChatPermissionChoice,
   AgentChatPermissionMode
@@ -31,33 +32,36 @@ const EDIT_ACCEPTING_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
 }
 
 /** Every agent that has a native chat. */
-export const NATIVE_CHAT_AGENTS = [
-  'claude',
-  'codex',
-  'grok',
-  'opencode',
-  'opencode2',
-  'omp',
-  'copilot',
-  'cursor',
-  'kimi',
-  'kiro',
-  'pi',
-  'antigravity',
-  'hermes',
-  'goose',
-  'aug',
-  'kilo',
-  'mimo-code',
-  'gemini',
-  'droid',
-  'qwen-code',
-  'cline',
-  'devin',
-  'codebuddy',
-  'dsh',
-  'qoder-cn'
-] as const
+export const NATIVE_CHAT_AGENTS =
+  process.env.ORCA_SLIM_SERVER === '1'
+    ? SERVER_AGENTS
+    : ([
+        'claude',
+        'codex',
+        'grok',
+        'opencode',
+        'opencode2',
+        'omp',
+        'copilot',
+        'cursor',
+        'kimi',
+        'kiro',
+        'pi',
+        'antigravity',
+        'hermes',
+        'goose',
+        'aug',
+        'kilo',
+        'mimo-code',
+        'gemini',
+        'droid',
+        'qwen-code',
+        'cline',
+        'devin',
+        'codebuddy',
+        'dsh',
+        'qoder-cn'
+      ] as const)
 
 export type NativeChatAgent = (typeof NATIVE_CHAT_AGENTS)[number]
 

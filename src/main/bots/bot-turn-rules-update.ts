@@ -79,7 +79,13 @@ export function withBotRulesUpdate(
   return {
     ...plan,
     text: [
-      ...(send ? [`${COPY}\n\n${rulesText(rules)}`] : []),
+      ...(send
+        ? [
+            process.env.ORCA_SLIM_SERVER === '1'
+              ? botNameLine(rules.name)
+              : `${COPY}\n\n${rulesText(rules)}`
+          ]
+        : []),
       ...(plan?.text ? [plan.text] : [])
     ].join('\n\n'),
     instructionsKey: key,

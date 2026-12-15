@@ -1,3 +1,4 @@
+import { isServerAgent } from '../../../../../shared/agent-launch/catalog/server-agents'
 import {
   AGENT_SESSION_COMMANDS_ON_REQUEST_CAPABILITY,
   PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY,
@@ -73,6 +74,9 @@ export function clientReadsStructuredSessionAgent(
   context: Pick<RpcContext, 'clientCapabilities' | 'clientKind'>,
   agent: string
 ): boolean {
+  if (process.env.ORCA_SLIM_SERVER === '1' && agent && !isServerAgent(agent)) {
+    return false
+  }
   return (
     agent !== 'pi' ||
     context.clientKind === undefined ||

@@ -1,3 +1,7 @@
+import {
+  isManagedDesktopBrowserBridgeHostEnv,
+  setDesktopBrowserBridgeHostEnabled
+} from '../../runtime/desktop-browser-bridge/desktop-browser-bridge-registry'
 import { BrowserError } from '../../browser/browser-error'
 import { BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY } from '../../../shared/browser/runtime/browser-runtime-capabilities'
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -13,6 +17,15 @@ import {
 } from './orcad-browser-provider'
 import { orcadClientPageCommand } from './orcad-client-page-commands'
 import { explainMissingEngineTab } from './orcad-hidden-engine-refusal'
+
+export function startHostBrowser(options: OrcadBrowserProviderOptions) {
+  if (process.env.ORCA_SLIM_SERVER !== '1') {
+    const provider = startOrcadBrowserProvider(options)
+    setDesktopBrowserBridgeHostEnabled(isManagedDesktopBrowserBridgeHostEnv())
+    return provider
+  }
+  return undefined
+}
 
 /** Discover browsers asynchronously so authorization UI cannot block core RPC readiness. */
 export function startOrcadBrowserProvider(options: OrcadBrowserProviderOptions): {

@@ -191,7 +191,9 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         enabled: () => context.requireStore().getSettings().nativeChatIdleCompaction !== false
       },
       nativeChatVisuals: {
-        isEnabled: () => context.requireStore().getSettings().nativeChatInlineVisuals !== false
+        isEnabled: () =>
+          process.env.ORCA_SLIM_SERVER !== '1' &&
+          context.requireStore().getSettings().nativeChatInlineVisuals !== false
       },
       ...structuredAgentSettingGates(() => context.requireStore().getSettings()),
       workspaceTrust: {
