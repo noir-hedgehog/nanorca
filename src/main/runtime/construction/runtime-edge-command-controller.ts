@@ -239,47 +239,49 @@ export class RuntimeEdgeCommandController {
   private loadEmulator(): Promise<RuntimeEmulatorCommands> {
     if (process.env.ORCA_SLIM_SERVER === '1') {
       return Promise.reject(new Error('Emulator unavailable on this server.'))
+    } else {
+      if (this.emulatorInstance) {
+        return Promise.resolve(this.emulatorInstance)
+      }
+      if (!this.emulatorPromise) {
+        this.emulatorPromise = Promise.all([
+          import('../emulator/runtime-emulator-commands'),
+          this.emulatorHost.ensureEmulatorBridge?.() ?? Promise.resolve(null)
+        ])
+          .then(([{ RuntimeEmulatorCommands }]) => {
+            this.emulatorInstance = new RuntimeEmulatorCommands(this.emulatorHost)
+            return this.emulatorInstance
+          })
+          .catch((error: unknown) => {
+            this.emulatorPromise = null
+            throw error
+          })
+      }
+      return this.emulatorPromise
     }
-    if (this.emulatorInstance) {
-      return Promise.resolve(this.emulatorInstance)
-    }
-    if (!this.emulatorPromise) {
-      this.emulatorPromise = Promise.all([
-        import('../emulator/runtime-emulator-commands'),
-        this.emulatorHost.ensureEmulatorBridge?.() ?? Promise.resolve(null)
-      ])
-        .then(([{ RuntimeEmulatorCommands }]) => {
-          this.emulatorInstance = new RuntimeEmulatorCommands(this.emulatorHost)
-          return this.emulatorInstance
-        })
-        .catch((error: unknown) => {
-          this.emulatorPromise = null
-          throw error
-        })
-    }
-    return this.emulatorPromise
   }
 
   private loadScreencasts(): Promise<RuntimeBrowserScreencastController> {
     if (process.env.ORCA_SLIM_SERVER === '1') {
       return Promise.reject(new Error('Browser screencast unavailable on this server.'))
+    } else {
+      if (this.screencasts) {
+        return Promise.resolve(this.screencasts)
+      }
+      if (!this.screencastsPromise) {
+        this.screencastsPromise =
+          import('../browser/screencast/runtime-browser-screencast-controller')
+            .then(({ RuntimeBrowserScreencastController }) => {
+              this.screencasts = new RuntimeBrowserScreencastController(this.screencastDeps)
+              return this.screencasts
+            })
+            .catch((error: unknown) => {
+              this.screencastsPromise = null
+              throw error
+            })
+      }
+      return this.screencastsPromise
     }
-    if (this.screencasts) {
-      return Promise.resolve(this.screencasts)
-    }
-    if (!this.screencastsPromise) {
-      this.screencastsPromise =
-        import('../browser/screencast/runtime-browser-screencast-controller')
-          .then(({ RuntimeBrowserScreencastController }) => {
-            this.screencasts = new RuntimeBrowserScreencastController(this.screencastDeps)
-            return this.screencasts
-          })
-          .catch((error: unknown) => {
-            this.screencastsPromise = null
-            throw error
-          })
-    }
-    return this.screencastsPromise
   }
 
   cancelScreencast(browserPageId: string): void {
