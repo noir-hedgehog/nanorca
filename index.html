@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f2" />
+    <title>nanorca — 多种智能体，一个工作台</title>
+    <meta
+      name="description"
+      content="nanorca 是为 Apple 芯片 Mac 精简的开源 AI 工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，配对 Linux 服务器，在手表上查看任务进度。"
+    />
+    <meta property="og:title" content="nanorca — 多种智能体，一个工作台" />
+    <meta
+      property="og:description"
+      content="Codex, Cursor & DeepSeek Harness. An open-source workspace for Apple silicon Macs."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://noir-hedgehog.github.io/nanorca/assets/breach.webp" />
+    <meta property="og:url" content="https://noir-hedgehog.github.io/nanorca/" />
+    <meta property="og:image:alt" content="水墨虎鲸跃出海面，背后升起红日" />
+    <link rel="canonical" href="https://noir-hedgehog.github.io/nanorca/" />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <div class="wrap bar">
+        <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="50" height="35" />nanorca</a>
+        <nav id="nav">
+          <a href="#top" class="current"><span data-en="Overview">概览</span></a
+          ><a href="#features"><span data-en="Features">功能</span></a
+          ><a href="#start"><span data-en="Get started">快速开始</span></a
+          ><a href="#faq"><span data-en="FAQ">常见问题</span></a>
+        </nav>
+        <div class="tools">
+          <button id="lang" aria-label="English / 中文">
+            <svg class="ic globe" aria-hidden="true"><use href="assets/icons.svg#globe"></use></svg>
+            <span>EN</span></button
+          ><a class="git" aria-label="GitHub" href="https://github.com/noir-hedgehog/nanorca/tree/mac-slim"
+            ><svg class="ic github" aria-hidden="true"><use href="assets/icons.svg#github"></use></svg> GitHub
+            <svg class="ic arrow-up-right" aria-hidden="true">
+              <use href="assets/icons.svg#arrow-up-right"></use></svg></a
+          ><button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+            <svg class="ic menu" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="art">
+          <img src="assets/breach.webp" width="1983" height="793" alt="" fetchpriority="high" />
+        </div>
+        <div class="wrap heroContent">
+          <div class="eyebrow">
+            <span></span><span data-en="Open-source AI workspace">开源 AI 工作台</span>
+          </div>
+          <h1>
+            <span data-en="Many agents,">多种智能体，</span><br /><span data-en="one workspace"
+              >一个工作台</span
+            ><b><span data-en=".">。</span></b>
+          </h1>
+          <p>
+            <span data-en="Use Codex, Cursor, and DeepSeek Harness on Mac."
+              >在 Mac 上统一使用 Codex、Cursor 和 DeepSeek Harness。</span
+            ><br /><span data-en=" Manage chats, delegate tasks, and follow progress."
+              >集中管理会话，分派任务，跟进每一步。</span
+            >
+          </p>
+          <div class="actions">
+            <a href="#start" class="primary"
+              ><span data-en="Get started">快速开始</span>
+              <svg class="ic arrow-right" aria-hidden="true">
+                <use href="assets/icons.svg#arrow-right"></use></svg></a
+            ><a href="#demo" class="secondary"
+              ><svg class="ic circle-play" aria-hidden="true">
+                <use href="assets/icons.svg#circle-play"></use>
+              </svg>
+              <span data-en="Try the demo">体验演示</span></a
+            >
+          </div>
+          <div class="providers">
+            <span
+              ><svg class="ic codex" aria-hidden="true"><use href="assets/icons.svg#codex"></use></svg>
+              Codex</span
+            ><span
+              ><svg class="ic cursor" aria-hidden="true"><use href="assets/icons.svg#cursor"></use></svg>
+              Cursor</span
+            ><span
+              ><svg class="ic deepseek" aria-hidden="true"><use href="assets/icons.svg#deepseek"></use></svg>
+              DeepSeek Harness</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="wrap" id="demo" aria-label="nanorca demo">
+        <div class="window">
+          <div class="titlebar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <strong>nanorca</strong>
+            <div class="project">
+              <svg class="ic folder-open" aria-hidden="true">
+                <use href="assets/icons.svg#folder-open"></use>
+              </svg>
+              tide-web <small>/</small>
+              <svg class="ic git-branch" aria-hidden="true">
+                <use href="assets/icons.svg#git-branch"></use>
+              </svg>
+              main
+            </div>
+            <span class="demoLabel"><i></i> <span data-en="Interactive demo">交互演示</span></span>
+          </div>
+          <div class="workspace">
+            <aside>
+              <div class="cap"><span data-en="Agents">智能体</span></div>
+              <div class="bots">
+                <button data-bot="0" aria-pressed="true">
+                  <i
+                    ><svg class="ic codex" aria-hidden="true">
+                      <use href="assets/icons.svg#codex"></use></svg></i
+                  >Codex<span></span>
+                </button>
+                <button data-bot="1" aria-pressed="false">
+                  <i
+                    ><svg class="ic cursor" aria-hidden="true">
+                      <use href="assets/icons.svg#cursor"></use></svg></i
+                  >Cursor<span></span>
+                </button>
+                <button data-bot="2" aria-pressed="false">
+                  <i
+                    ><svg class="ic deepseek" aria-hidden="true">
+                      <use href="assets/icons.svg#deepseek"></use></svg></i
+                  ><span data-en="DeepSeek Harness">DeepSeek Harness</span><span></span>
+                </button>
+              </div>
+              <div class="cap recent"><span data-en="Recent chats">最近会话</span></div>
+              <div class="history"></div>
+            </aside>
+            <div class="conversation">
+              <div class="chatHead">
+                <strong id="topic"></strong
+                ><button id="reset" aria-label="Reset demo">
+                  <svg class="ic refresh-cw" aria-hidden="true">
+                    <use href="assets/icons.svg#refresh-cw"></use>
+                  </svg>
+                  <span data-en="Reset">重置</span>
+                </button>
+              </div>
+              <div class="turn" aria-live="polite"></div>
+              <div class="chatFoot"><button id="step"></button></div>
+            </div>
+            <div class="taskPanel">
+              <div class="taskHead">
+                <svg class="ic list-checks" aria-hidden="true">
+                  <use href="assets/icons.svg#list-checks"></use>
+                </svg>
+                <span data-en="Task progress">任务进度</span> <b id="count"></b>
+              </div>
+              <div class="meter"><i></i></div>
+              <ol class="tasks"></ol>
+              <div class="files"></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <span data-en="Choose an agent to try a simulated chat. No model calls or file changes."
+            >点选智能体，体验一段模拟会话。演示不会调用模型或修改文件。</span
+          >
+        </div>
+      </section>
+      <section id="features" class="wrap section">
+        <div class="eyebrow"><span></span><span data-en="Features">核心功能</span></div>
+        <h2><span data-en="From local chats to remote tasks">从本地会话到远程任务</span></h2>
+        <div class="columns">
+          <article>
+            <svg class="ic layers" aria-hidden="true"><use href="assets/icons.svg#layers"></use></svg>
+            <h3><span data-en="Use the tools you know">保留熟悉的工具</span></h3>
+            <p>
+              <span
+                data-en="Connect three agents through their own CLIs. Keep your existing accounts and model settings while switching chats in a single window."
+                >通过各自的命令行工具连接三种智能体。沿用已有账号和模型配置，在同一个窗口切换会话。</span
+              >
+            </p>
+          </article>
+          <article>
+            <svg class="ic message-square" aria-hidden="true">
+              <use href="assets/icons.svg#message-square"></use>
+            </svg>
+            <h3><span data-en="Keep the conversation going">主会话继续聊</span></h3>
+            <p>
+              <span
+                data-en="Give a background worker a goal and working directory. Keep discussing the project in your main chat while the worker runs."
+                >把独立任务交给后台
+                Worker，指定目标和工作目录。你可以继续在主会话讨论，等结果回来再决定下一步。</span
+              >
+            </p>
+          </article>
+          <article>
+            <svg class="ic server" aria-hidden="true"><use href="assets/icons.svg#server"></use></svg>
+            <h3><span data-en="Pair a Linux server">配对 Linux 主机</span></h3>
+            <p>
+              <span
+                data-en="Run the slim server on your own Linux host. Pair it with your Mac to access remote workspaces, terminals, and conversations."
+                >在自己的 Linux 服务器运行精简服务端，从 Mac 配对访问远程工作区、终端和会话。</span
+              >
+            </p>
+          </article>
+        </div>
+        <div class="watchBox">
+          <div class="watchArt" aria-hidden="true">
+            <div class="dial">
+              <div class="face">
+                <div class="clock">10:09</div>
+                <b>nanorca</b>
+                <div class="watchLine">
+                  <svg class="ic codex" aria-hidden="true"><use href="assets/icons.svg#codex"></use></svg>
+                  <span>Codex</span><small>2/3</small>
+                </div>
+                <div class="watchMeter"></div>
+                <div class="watchLine">
+                  <svg class="ic clock-" aria-hidden="true"><use href="assets/icons.svg#clock-"></use></svg>3
+                  <span data-en="Review needed">等待审批</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="watchCopy">
+            <div class="eyebrow"><span></span>nanorca watch</div>
+            <h2><span data-en="Progress at a glance">抬腕看看任务进度</span></h2>
+            <p>
+              <span
+                data-en="Check tasks, notifications, and approval alerts on a round Android watch. The watch is read-only. Review requests in the original chat."
+                >在 Android 圆屏手表上查看任务、通知和审批提醒。手表只读，收到请求后回到原会话确认。</span
+              >
+            </p>
+            <a class="textLink" href="https://github.com/noir-hedgehog/nanorca-watch"
+              ><span data-en="Explore nanorca watch">查看手表项目</span>
+              <svg class="ic arrow-up-right" aria-hidden="true">
+                <use href="assets/icons.svg#arrow-up-right"></use></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section class="start" id="start">
+        <div class="wrap section">
+          <div class="eyebrow"><span></span><span data-en="Get started">快速开始</span></div>
+          <h2><span data-en="Build nanorca from source">从源码构建 nanorca</span></h2>
+          <div class="startGrid">
+            <div>
+              <div class="platforms">
+                <button aria-pressed="true" data-platform="mac">macOS</button
+                ><button aria-pressed="false" data-platform="linux">Linux Server</button>
+              </div>
+              <p id="requires"></p>
+              <a
+                id="doc"
+                class="textLink"
+                href="https://github.com/noir-hedgehog/nanorca/blob/mac-slim/docs/slim-mac.md"
+                ><span data-en="Read the build guide">阅读完整构建指南</span>
+                <svg class="ic arrow-up-right" aria-hidden="true">
+                  <use href="assets/icons.svg#arrow-up-right"></use></svg
+              ></a>
+            </div>
+            <div class="terminal">
+              <div>
+                <svg class="ic terminal" aria-hidden="true"><use href="assets/icons.svg#terminal"></use></svg>
+                <span>Terminal</span
+                ><button id="copy">
+                  <svg class="ic copy" aria-hidden="true"><use href="assets/icons.svg#copy"></use></svg>
+                  <span><span data-en="Copy">复制</span></span>
+                </button>
+              </div>
+              <pre><code id="cmd"></code></pre>
+              <div id="output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section faq" id="faq">
+        <div>
+          <div class="eyebrow"><span></span>FAQ</div>
+          <h2><span data-en="Questions">常见问题</span></h2>
+        </div>
+        <div>
+          <details>
+            <summary>
+              <span data-en="How does nanorca relate to Orca?">nanorca 和 Orca 是什么关系？</span>
+              <svg class="ic plus" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </summary>
+            <p>
+              <span
+                data-en="nanorca is an independent fork of the MIT-licensed Orca, focused on three agents and remote workspaces. The public mac-slim branch builds an app named Orca Slim."
+                >nanorca 基于 MIT 许可的 Orca 独立开发，专注于三种智能体和远程工作区。公开代码在 mac-slim
+                分支，构建后的应用名称为 Orca Slim。</span
+              >
+              <a href="https://github.com/stablyai/orca"
+                ><span data-en="Upstream project">上游项目</span> ↗</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-en="Is there a download?">可以直接下载安装吗？</span>
+              <svg class="ic plus" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </summary>
+            <p>
+              <span
+                data-en="Build from source using the guide above. There is no prebuilt installer yet. The desktop app targets Apple silicon Macs and the Linux server runs headlessly."
+                >目前提供源码构建指南，暂未发布预编译安装包。桌面版面向搭载 Apple 芯片的 Mac，Linux
+                版本为无桌面的独立服务端。</span
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-en="Do I need a model subscription?">需要单独订阅模型吗？</span>
+              <svg class="ic plus" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </summary>
+            <p>
+              <span
+                data-en="nanorca does not include model credits. Install and sign in to the agent tools you use. Pricing and model availability depend on each provider."
+                >nanorca
+                不提供模型额度。请单独安装并登录你要使用的智能体工具，费用和可用模型取决于对应服务商。</span
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-en="Can I keep my original Orca installation?">能和原版 Orca 共存吗？</span>
+              <svg class="ic plus" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </summary>
+            <p>
+              <span
+                data-en="Yes. Orca Slim uses a separate app ID and data directory. Chats are not imported automatically. CLI accounts may be shared, so avoid editing the same workspace in both apps at once."
+                >可以。Orca Slim
+                有独立的应用标识和数据目录，不会自动迁移原版会话。两个应用可能使用相同的命令行账号，请避免同时修改同一个工作区。</span
+              >
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="42" height="30" />nanorca</a>
+        <div>
+          <a href="https://github.com/noir-hedgehog/nanorca/tree/mac-slim"
+            >GitHub
+            <svg class="ic arrow-up-right" aria-hidden="true">
+              <use href="assets/icons.svg#arrow-up-right"></use></svg></a
+          ><a href="https://github.com/noir-hedgehog/nanorca/blob/mac-slim/LICENSE">MIT License</a
+          ><a href="assets/notices.txt"><span data-en="Credits">资源署名</span></a>
+        </div>
+        <a href="#top" aria-label="Top"
+          ><svg class="ic arrow-up" aria-hidden="true"><use href="assets/icons.svg#arrow-up"></use></svg
+        ></a>
+      </div>
+    </footer>
+  </body>
+</html>
