@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../../shared/app-lifecycle/identity/desktop-brand'
 import { createHash } from 'node:crypto'
 import type { App } from 'electron'
 import { homedir } from 'node:os'
@@ -73,7 +74,7 @@ export function getDevInstanceIdentity(
 ): DevInstanceIdentity {
   if (!isDev) {
     return {
-      name: BASE_APP_NAME,
+      name: DESKTOP_DISPLAY_NAME,
       appName: BASE_APP_NAME,
       isDev: false,
       devLabel: null,

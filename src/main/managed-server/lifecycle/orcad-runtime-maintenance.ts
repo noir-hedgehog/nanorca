@@ -53,7 +53,7 @@ export async function updateManagedOrcadEnvironment(
   }
 ): Promise<OrcadManagedDeployResult> {
   if (process.env.ORCA_SLIM_DESKTOP === '1') {
-    throw new Error('Orca Slim connects to existing servers only. Pair with a running server.')
+    throw new Error('nanorca connects to existing servers only. Pair with a running server.')
   }
   const { pastLiveTerminals } = args
   // Update anyway keeps Update's version admission even if a caller also passed force.

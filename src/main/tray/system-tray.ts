@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../shared/app-lifecycle/identity/desktop-brand'
 import { Menu, Tray, nativeTheme, type NativeImage } from 'electron'
 import { isLinuxTrayHostRegistered } from './linux-tray-host'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
@@ -60,9 +61,11 @@ let nativeThemeUpdatedListener: (() => void) | null = null
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'Orca'
+    return DESKTOP_DISPLAY_NAME
   }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  return devIndicator.label
+    ? `${DESKTOP_DISPLAY_NAME} DEV (${devIndicator.label})`
+    : `${DESKTOP_DISPLAY_NAME} DEV`
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.

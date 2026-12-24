@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../../../shared/app-lifecycle/identity/desktop-brand'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
@@ -89,6 +90,8 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
 /** Reuse left chrome across full-width and sidebar-width headers so controls/popovers stay consistent. */
 export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const t = useTranslate()
+  const appName =
+    process.env.ORCA_SLIM_DESKTOP === '1' ? DESKTOP_DISPLAY_NAME : t('auto.App.5096cbbc86', 'Orca')
   const toggleSidebar = appStoreActions.toggleSidebar
   const updateSettings = appStoreActions.updateSettings
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
@@ -177,8 +180,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {showSidebar && !hasCustomTitleBar && showTitlebarAppName && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
+              <div className="titlebar-app-name" aria-label={appName}>
+                <span className="titlebar-app-name-main">{appName}</span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (

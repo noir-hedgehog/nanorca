@@ -96,7 +96,7 @@ export async function deployOrcad(
   retryClearedFence = true
 ): Promise<OrcadDeployResult> {
   if (process.env.ORCA_SLIM_DESKTOP === '1') {
-    throw new Error('Orca Slim connects to existing servers only. Pair with a running server.')
+    throw new Error('nanorca connects to existing servers only. Pair with a running server.')
   }
   const target =
     input.target ??

@@ -67,7 +67,8 @@ module.exports = {
     notarize: false,
     minimumSystemVersion: base.mac.minimumSystemVersion,
     icon: base.mac.icon,
-    extendInfo: base.mac.extendInfo,
+    // Keep CFBundleName and the executable stable for Keychain and the browser bridge.
+    extendInfo: { ...base.mac.extendInfo, CFBundleDisplayName: 'nanorca' },
     extraFiles: base.mac.extraFiles,
     extraResources: [
       ...extraResources,
