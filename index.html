@@ -21,8 +21,8 @@
     <link rel="canonical" href="https://noir-hedgehog.github.io/nanorca/" />
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="site.js?v=2"></script>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="site.js?v=3"></script>
   </head>
   <body>
     <header id="top">
@@ -31,14 +31,17 @@
         <nav id="nav">
           <a href="#top" class="current"><span data-en="Overview">概览</span></a
           ><a href="#features"><span data-en="Features">功能</span></a
-          ><a href="#start"><span data-en="Get started">快速开始</span></a
+          ><a href="#start"><span data-en="Download">下载</span></a
           ><a href="#faq"><span data-en="FAQ">常见问题</span></a>
         </nav>
         <div class="tools">
           <button id="lang" aria-label="English / 中文">
             <svg class="ic globe" aria-hidden="true"><use href="assets/icons.svg#globe"></use></svg>
             <span>EN</span></button
-          ><a class="git" aria-label="GitHub" href="https://github.com/noir-hedgehog/nanorca/tree/mac-slim"
+          ><a
+            class="git"
+            aria-label="GitHub"
+            href="https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1"
             ><svg class="ic github" aria-hidden="true"><use href="assets/icons.svg#github"></use></svg> GitHub
             <svg class="ic arrow-up-right" aria-hidden="true">
               <use href="assets/icons.svg#arrow-up-right"></use></svg></a
@@ -71,7 +74,7 @@
           </p>
           <div class="actions">
             <a href="#start" class="primary"
-              ><span data-en="Get started">快速开始</span>
+              ><span data-en="Download">下载体验</span>
               <svg class="ic arrow-right" aria-hidden="true">
                 <use href="assets/icons.svg#arrow-right"></use></svg></a
             ><a href="#demo" class="secondary"
@@ -179,8 +182,8 @@
             <h3><span data-en="Use the tools you know">保留熟悉的工具</span></h3>
             <p>
               <span
-                data-en="Connect three agents through their own CLIs. Keep your existing accounts and model settings while switching chats in a single window."
-                >通过各自的命令行工具连接三种智能体。沿用已有账号和模型配置，在同一个窗口切换会话。</span
+                data-en="Connect agents through their own CLIs. Keep your existing accounts and model settings while switching chats in a single window."
+                >通过各自的命令行工具连接智能体。沿用已有账号和模型配置，在同一个窗口切换会话。</span
               >
             </p>
           </article>
@@ -245,7 +248,116 @@
       </section>
       <section class="start" id="start">
         <div class="wrap section">
-          <div class="eyebrow"><span></span><span data-en="Get started">快速开始</span></div>
+          <div class="eyebrow"><span></span><span data-en="Downloads">下载</span></div>
+          <h2><span data-en="Get nanorca">获取 nanorca</span></h2>
+          <div class="packages">
+            <div class="package">
+              <div class="platform-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M12 17v4m-4 0h8" /></svg
+                ><small>1.4.309 · Preview 1</small>
+              </div>
+              <h3><span data-en="Mac app">Mac 桌面版</span></h3>
+              <div class="compat">Apple silicon · macOS 13.4+</div>
+              <p>
+                <span
+                  data-en="The app is named Orca Slim. This ad hoc signed preview is not notarized by Apple. macOS may block it. A source build guide is available below."
+                  >应用名为 Orca Slim。预览版仅临时签名，未经 Apple 公证，macOS
+                  可能阻止打开。下方提供源码构建方式。</span
+                >
+              </p>
+              <a
+                class="getZip"
+                href="https://github.com/noir-hedgehog/nanorca/releases/download/nanorca-v1.4.309-preview.1/nanorca-1.4.309-preview.1-macos-arm64.zip"
+                ><svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+                ><span data-en="Download preview">下载 Mac 预览版</span><small>164 MiB</small></a
+              >
+              <div class="release-links">
+                <a href="https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1"
+                  ><span data-en="Release notes">版本说明</span> ↗</a
+                ><a
+                  href="https://github.com/noir-hedgehog/nanorca/releases/download/nanorca-v1.4.309-preview.1/SHA256SUMS"
+                  >SHA-256</a
+                >
+              </div>
+            </div>
+            <div class="package">
+              <div class="platform-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="20" height="18" rx="3" />
+                  <path d="M2 9h20M6 6h.1M9 6h.1M12 6h.1m0 6v6m-3-3h6" /></svg
+                ><small>0.1.0</small>
+              </div>
+              <h3>nanorca Browser</h3>
+              <div class="compat">
+                <span data-en="Chrome extension · Requires the Mac app">Chrome 扩展 · 需本机 Mac 桌面版</span>
+              </div>
+              <p>
+                <span
+                  data-en="Send a page, selection or screenshot to a Bot chat. Unzip, run install.command, then load the extension in Chrome developer mode."
+                  >把网页、选区或截图发送到指定 Bot 会话。解压后运行 install.command，再用 Chrome
+                  开发者模式加载扩展。</span
+                >
+              </p>
+              <a
+                class="getZip"
+                href="https://github.com/noir-hedgehog/nanorca/releases/download/browser-v0.1.0/nanorca-browser-0.1.0-mac.zip"
+                ><svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+                ><span data-en="Download extension">下载浏览器插件</span><small>30 KiB</small></a
+              >
+              <div class="release-links">
+                <a href="https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0"
+                  ><span data-en="Setup guide">安装步骤</span> ↗</a
+                ><a
+                  href="https://github.com/noir-hedgehog/nanorca/releases/download/browser-v0.1.0/SHA256SUMS"
+                  >SHA-256</a
+                >
+              </div>
+            </div>
+          </div>
           <h2><span data-en="Build nanorca from source">从源码构建 nanorca</span></h2>
           <div class="startGrid">
             <div>
@@ -257,7 +369,7 @@
               <a
                 id="doc"
                 class="textLink"
-                href="https://github.com/noir-hedgehog/nanorca/blob/mac-slim/docs/slim-mac.md"
+                href="https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md"
                 ><span data-en="Read the build guide">阅读完整构建指南</span>
                 <svg class="ic arrow-up-right" aria-hidden="true">
                   <use href="assets/icons.svg#arrow-up-right"></use></svg
@@ -291,9 +403,9 @@
             </summary>
             <p>
               <span
-                data-en="nanorca is an independent fork of the MIT-licensed Orca, focused on three agents and remote workspaces. The public mac-slim branch builds an app named Orca Slim."
-                >nanorca 基于 MIT 许可的 Orca 独立开发，专注于三种智能体和远程工作区。公开代码在 mac-slim
-                分支，构建后的应用名称为 Orca Slim。</span
+                data-en="nanorca is an independent fork of the MIT-licensed Orca for multiple agents and remote workspaces. The Mac app is named Orca Slim."
+                >nanorca 基于 MIT 许可的 Orca 独立开发，专注于多智能体和远程工作区。Mac 应用名称为 Orca
+                Slim。</span
               >
               <a href="https://github.com/stablyai/orca"
                 ><span data-en="Upstream project">上游项目</span> ↗</a
@@ -307,9 +419,9 @@
             </summary>
             <p>
               <span
-                data-en="Build from source using the guide above. There is no prebuilt installer yet. The desktop app targets Apple silicon Macs and the Linux server runs headlessly."
-                >目前提供源码构建指南，暂未发布预编译安装包。桌面版面向搭载 Apple 芯片的 Mac，Linux
-                版本为无桌面的独立服务端。</span
+                data-en="The Mac preview and browser extension are available above. The preview is not notarized. If macOS blocks it, keep your security settings and use the source build guide. The Linux server is available as source."
+                >可以下载 Mac 预览版和浏览器插件。Mac 预览版未经 Apple
+                公证，若系统拦截，请保留安全设置并参考源码构建指南。Linux 服务端目前提供源码构建。</span
               >
             </p>
           </details>
@@ -346,11 +458,12 @@
       <div class="wrap">
         <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="42" height="30" />nanorca</a>
         <div>
-          <a href="https://github.com/noir-hedgehog/nanorca/tree/mac-slim"
+          <a href="https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1"
             >GitHub
             <svg class="ic arrow-up-right" aria-hidden="true">
               <use href="assets/icons.svg#arrow-up-right"></use></svg></a
-          ><a href="https://github.com/noir-hedgehog/nanorca/blob/mac-slim/LICENSE">MIT License</a
+          ><a href="https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/LICENSE"
+            >MIT License</a
           ><a href="assets/notices.txt"><span data-en="Credits">资源署名</span></a>
         </div>
         <a href="#top" aria-label="Top"

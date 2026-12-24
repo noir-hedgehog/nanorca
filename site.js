@@ -168,10 +168,11 @@ function build() {
         '在 Linux 主机上准备 Node.js 24、pnpm 12.18.0、C/C++ 工具链、Python 和 Rust（含 Cargo）。无需安装桌面环境。',
         'On Linux, install Node.js 24, pnpm 12.18.0, a C/C++ toolchain, Python, and Rust with Cargo. No desktop required.',
       )
+  const ref = mac ? 'nanorca-v1.4.309-preview.1' : 'mac-slim'
   $('#doc').href =
-    'https://github.com/noir-hedgehog/nanorca/blob/mac-slim/docs/slim-' + (mac ? 'mac' : 'server') + '.md'
+    'https://github.com/noir-hedgehog/nanorca/blob/' + ref + '/docs/slim-' + (mac ? 'mac' : 'server') + '.md'
   $('#cmd').textContent = [
-    'git clone --depth 1 --branch mac-slim https://github.com/noir-hedgehog/nanorca.git',
+    'git clone --depth 1 --branch ' + ref + ' https://github.com/noir-hedgehog/nanorca.git',
     'cd nanorca',
     'pnpm install --frozen-lockfile --ignore-scripts',
     mac
