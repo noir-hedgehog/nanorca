@@ -3,16 +3,16 @@ import { createAgentModelEffortDiscovery } from './agent-model-catalog-effort-di
 import { createAgentModelCatalogFences } from './agent-model-catalog-fences'
 import {
   evictAgentModelCatalogEntries,
-  invalidateAgentModelCatalogVerification,
   recordAgentModelCatalogConfiguredDefault,
   recordAgentModelCatalogProbeFailure,
   createAgentModelCatalogSuccessWriter,
   retireAgentModelCatalogObservations,
-  agentModelCatalogLaunchAgents,
   agentModelCatalogEntryIsStale
 } from './agent-model-catalog-entry-lifetime'
 import {
   AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS,
+  agentModelCatalogLaunchAgents,
+  invalidateAgentModelCatalogVerification,
   hydratePersistedAgentModelCatalogEntries
 } from './agent-model-catalog-hydration'
 import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'

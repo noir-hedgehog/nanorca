@@ -35,6 +35,8 @@ export type TerminalResourceRow = {
   host_scope: string | null
   worktree_id: string | null
   release_state: string
+  process_incarnation: string | null
+  release_completed_at: string | null
 }
 
 export type DispatchMetaRow = {
@@ -96,7 +98,7 @@ export function queryBotOrchestrationRows(
   const worktreeTerminals = db.db
     .prepare(
       `SELECT t.origin_dispatch_id, t.owner_dispatch_id, t.prior_owner_dispatch_ids,
-              t.created_at, t.host_scope, t.worktree_id, t.release_state
+              t.created_at, t.host_scope, t.worktree_id, t.release_state, t.process_incarnation, t.release_completed_at
          FROM json_each(?) AS target
          CROSS JOIN worker_terminal_resources AS t
            ON t.worktree_id = target.value`
@@ -142,13 +144,13 @@ export function queryBotOrchestrationRows(
     dispatchTerminals = db.db
       .prepare(
         `SELECT t.origin_dispatch_id, t.owner_dispatch_id, t.prior_owner_dispatch_ids,
-                t.created_at, t.host_scope, t.worktree_id, t.release_state
+                t.created_at, t.host_scope, t.worktree_id, t.release_state, t.process_incarnation, t.release_completed_at
            FROM json_each(?) AS target
            CROSS JOIN worker_terminal_resources AS t
              ON t.owner_dispatch_id = target.value
          UNION
          SELECT t.origin_dispatch_id, t.owner_dispatch_id, t.prior_owner_dispatch_ids,
-                t.created_at, t.host_scope, t.worktree_id, t.release_state
+                t.created_at, t.host_scope, t.worktree_id, t.release_state, t.process_incarnation, t.release_completed_at
            FROM json_each(?) AS target
            CROSS JOIN worker_terminal_resources AS t
              ON t.origin_dispatch_id = target.value`

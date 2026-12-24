@@ -148,6 +148,9 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     host: "--host <host>          Which host's copy to show: local, ssh:<target-id>, runtime:<id>, or a host name"
   },
   'skills install': {
+    ...(process.env.ORCA_SLIM_DESKTOP === '1'
+      ? { all: '--all                  Install core skills only. Use --skill for optional skills.' }
+      : {}),
     agent: '--agent <names>        Comma-separated install targets; default is detected agents',
     force: SKILLS_FORCE_FLAG_HELP
   },

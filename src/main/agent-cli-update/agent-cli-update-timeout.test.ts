@@ -1,3 +1,4 @@
+import { runProcess } from '@orca/process-host'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -75,6 +76,18 @@ async function runFakeUpdater(
     command: 'claude',
     version: { prefixArgs: [], env: { PATH: process.env.PATH ?? '' } }
   })
+  // First launch of a new script on macOS can outlast the accelerated version probe.
+  if (process.platform === 'darwin') {
+    const probe = await runProcess({
+      program,
+      args: ['--version'],
+      cwd: dir,
+      env: { PATH: process.env.PATH ?? '' },
+      timeoutMs: 5_000
+    })
+    expect(probe.code).toBe(0)
+    expect(probe.stdout.trim()).toBe('1.0.0')
+  }
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   let settled = false
   let seconds = 0

@@ -24,7 +24,8 @@ async function fileStamp(
 ): Promise<unknown> {
   try {
     const target = await realpath(path)
-    if (!byContent) {
+    // DSH owns credential access. File metadata alone invalidates its listing.
+    if (!byContent || basename(path) === '.credentials.yaml') {
       const info = await stat(target)
       return [target, info.ino, info.size, info.ctimeMs, info.mtimeMs]
     }

@@ -34,8 +34,9 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
     : null
   // When Integrations shows another host, task-tracker cards read that host directly.
   const skipTaskTrackers =
-    hostScope !== undefined &&
-    (pickedIdentity === null || !providerRuntimeContextKey.startsWith(`${pickedIdentity}#`))
+    process.env.ORCA_SLIM_DESKTOP === '1' ||
+    (hostScope !== undefined &&
+      (pickedIdentity === null || !providerRuntimeContextKey.startsWith(`${pickedIdentity}#`)))
 
   useEffect(() => {
     // Reopening re-asks only while a CLI is not signed in, so an outside sign-in shows up and a ready card never re-probes.

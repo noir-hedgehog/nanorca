@@ -30,7 +30,7 @@ import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/
 import { agentMessageSessionWorker } from '../../../../../../shared/agent-session/view/messages/agent-message-dispatch'
 import {
   senderActivityBadge,
-  sessionWorkerActivityBadge
+  workerMessageBadge
 } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
 import { NativeChatAgentMessageSenderNames } from '../agent-senders/NativeChatAgentMessageSenders'
 import { useAgentMessageSenderView } from '../agent-senders/native-chat-agent-message-sender-view'
@@ -164,9 +164,7 @@ function SingleAgentMessageCard({
   const waiting = message.queued === true
   const waitingId = agentMessageWaitingQueuedId(message)
   const badge = worker
-    ? worker.state === 'failed'
-      ? 'failed'
-      : sessionWorkerActivityBadge(worker)
+    ? workerMessageBadge(worker, !!message.agentStartDispatchId, message.timestamp)
     : sender?.party.address.startsWith('dispatch:')
       ? senderActivityBadge(view.dot)
       : sender?.relation !== 'worker' && view.dot === 'working'

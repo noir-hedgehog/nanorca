@@ -10,7 +10,6 @@ import { copyFile, lstat, realpath, stat } from 'node:fs/promises'
 import { basename, isAbsolute, join } from 'node:path'
 import {
   AGENT_SESSION_ATTACHMENTS_DIR_NAME,
-  AGENT_SESSION_ATTACHMENT_MAX_BYTES,
   AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT,
   AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES
 } from '../../shared/agent-session/agent-session-attachments'
@@ -44,7 +43,6 @@ export type BotAttachmentImageLabels = {
   notStored: BotFailureCode
 }
 
-const MAX_MB = AGENT_SESSION_ATTACHMENT_MAX_BYTES / MB
 const TOTAL_MAX_MB = AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES / MB
 
 export function hasAttachmentStoreReference(text: string): boolean {
@@ -68,9 +66,6 @@ export async function copyLocalAttachmentToStore(
   const info = await stat(path).catch(() => null)
   if (!info?.isFile()) {
     throw refused(botFailure('attachmentUnreadable', { name: basename(path) }))
-  }
-  if (info.size > AGENT_SESSION_ATTACHMENT_MAX_BYTES) {
-    throw refused(botFailure('attachmentTooLarge', { name: basename(path), maxMb: MAX_MB }))
   }
   return store.storeWith(basename(path), (part) => copyFile(path, part))
 }
@@ -101,10 +96,6 @@ export async function assertLocalImagesFit(
       return (await stat(path).catch(() => null))?.size ?? 0
     })
   )
-  const over = sizes.findIndex((size) => size > AGENT_SESSION_ATTACHMENT_MAX_BYTES)
-  if (over !== -1) {
-    throw refused(botFailure('attachmentTooLarge', { name: basename(paths[over]!), maxMb: MAX_MB }))
-  }
   const total = sizes.reduce((sum, size) => sum + size, 0)
   if (total > AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES) {
     throw refused(
@@ -113,7 +104,7 @@ export async function assertLocalImagesFit(
   }
 }
 
-/** Validates committed store image paths under chat count, per-file, total-byte, and symlink rules. */
+/** Validates committed store image paths under chat count, total-byte, and symlink rules. */
 export async function admitStoredAttachmentImages(
   store: BotAttachmentStore,
   paths: readonly string[],
@@ -139,9 +130,6 @@ export async function admitStoredAttachmentImages(
     const real = info?.isFile() ? await realpath(path).catch(() => null) : null
     if (!info?.isFile() || real !== join(root, stored.uploadId, stored.name)) {
       throw refused(botFailure('attachmentExpired', { names: stored.name }))
-    }
-    if (info.size > AGENT_SESSION_ATTACHMENT_MAX_BYTES) {
-      throw refused(botFailure('attachmentTooLarge', { name: stored.name, maxMb: MAX_MB }))
     }
     total += info.size
     images.push({ path, name: stored.name, bytes: info.size })

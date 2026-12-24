@@ -57,31 +57,37 @@ export function IntegrationsPane({
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
             <GitLabIntegrationCard />
           </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
-            <BitbucketIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard />
-          </ProviderRow>
-          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
-            <GiteaIntegrationCard />
-          </ProviderRow>
+          {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+            <>
+              <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
+                <BitbucketIntegrationCard />
+              </ProviderRow>
+              <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
+                <AzureDevOpsIntegrationCard />
+              </ProviderRow>
+              <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
+                <GiteaIntegrationCard />
+              </ProviderRow>
+            </>
+          )}
         </SettingsGroup>
 
-        <SettingsGroup
-          title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
-          description={t(
-            'auto.components.settings.IntegrationsPane.3ba07f933b',
-            'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
-          )}
-        >
-          <ProviderRow>
-            <LinearIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-          <ProviderRow>
-            <JiraIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-        </SettingsGroup>
+        {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+          <SettingsGroup
+            title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
+            description={t(
+              'auto.components.settings.IntegrationsPane.3ba07f933b',
+              'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
+            )}
+          >
+            <ProviderRow>
+              <LinearIntegrationCard hostScope={hostScope} />
+            </ProviderRow>
+            <ProviderRow>
+              <JiraIntegrationCard hostScope={hostScope} />
+            </ProviderRow>
+          </SettingsGroup>
+        )}
       </div>
     </IntegrationCardPresentationProvider>
   )

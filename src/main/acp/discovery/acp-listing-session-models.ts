@@ -128,7 +128,16 @@ export async function readSessionModels(
     spec.configuredModel && launchedModel === undefined ? options.configuredDefault() : undefined
   let models = applyConfigModelEfforts(options.read().models, configEfforts, 'unknown-only')
   const attemptedModels: string[] = []
-  const snapshot = () => ({ models: [...models], attemptedModels: [...attemptedModels] })
+  // The disposable DSH session starts on its configured model. Capture
+  // this before effort probing changes the selected model.
+  const initialModel = spec.agent === 'dsh' ? options.read().current.model : undefined
+  const snapshot = () => ({
+    models: [...models],
+    attemptedModels: [...attemptedModels],
+    ...(initialModel && models.some((row) => row.id === initialModel)
+      ? { configured: { model: initialModel } }
+      : {})
+  })
   const partial = () => {
     stopped = true
     return snapshot()
@@ -266,7 +275,7 @@ export async function readSessionModels(
       stopped = true
     }
     if (!authContext || !spec.configuredModel) {
-      return { models, attemptedModels }
+      return snapshot()
     }
     // The session opened on the agent's built-in default; its chats start on the settings model
     // when the session lists it, else where it opened, so a removed model cannot stay the default.

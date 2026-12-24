@@ -47,6 +47,7 @@ export function useTaskSourceProviderReadiness(
     settled: linearSkillSettled,
     installedUnverifiable: linearSkillUnverifiable
   } = useInstalledAgentSkillNames(LINEAR_AGENT_SKILL_NAMES, {
+    enabled: process.env.ORCA_SLIM_DESKTOP !== '1',
     discoveryTarget: activeSkillRuntime.discoveryTarget,
     sourceKinds: GLOBAL_AGENT_SKILL_SOURCE_KINDS
   })

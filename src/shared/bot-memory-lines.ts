@@ -43,7 +43,14 @@ export function loadedBotMemoryLines(
 /** Counted as the session loader counts them, so the gauge matches what the bot sees. */
 export function countBotMemoryLines(text: string): number {
   const trimmed = text.trimEnd()
-  return trimmed === '' ? 0 : trimmed.split(/\r?\n/).length
+  if (trimmed === '') {
+    return 0
+  }
+  let count = 1
+  for (let lf = trimmed.indexOf('\n'); lf !== -1; lf = trimmed.indexOf('\n', lf + 1)) {
+    count++
+  }
+  return count
 }
 
 type FactParts = Omit<BotMemoryFact, 'line'> & { prefix: string }

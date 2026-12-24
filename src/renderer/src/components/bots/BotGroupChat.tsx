@@ -237,11 +237,11 @@ export function BotGroupChat({
       }
       writeNativeChatDraftCache(
         roomScope,
-        botGroupReplyDraft(botId, readNativeChatDraftCache(roomScope), group, bots)
+        botGroupReplyDraft(botId, readNativeChatDraftCache(roomScope), group, localBots)
       )
       composerRef.current?.focus()
     },
-    [roomScope, group, bots]
+    [roomScope, group, localBots]
   )
 
   const { jumpToLatest, scrollMessageToTop } = follow

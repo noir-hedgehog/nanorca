@@ -29,7 +29,7 @@ export function resolveProviderUsagePolicy(
 ): ProviderUsagePolicy {
   if (
     process.env.ORCA_SLIM_DESKTOP === '1' &&
-    !['codex', 'cursor', 'deepseek'].includes(provider)
+    !['codex', 'cursor', 'deepseek', 'antigravity'].includes(provider)
   ) {
     return 'disabled'
   }

@@ -1,3 +1,4 @@
+import { BACKGROUND_PROBE_NO_INSTALL_ENV } from '../lib/background-probe-no-install-env'
 import { homedir } from 'node:os'
 import type { AgentCliUpdateAgent } from '../../shared/agent-launch/installation/agent-cli-update'
 import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
@@ -24,7 +25,7 @@ export async function installedVersion(
     program: cli.program,
     prefixArgs: cli.version.prefixArgs,
     cwd: homedir(),
-    env: cli.version.env
+    env: { ...cli.version.env, ...BACKGROUND_PROBE_NO_INSTALL_ENV }
   }
   const stamp = await agentModelCatalogInputStamp({
     command: cli.program,

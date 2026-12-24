@@ -1,3 +1,4 @@
+import { parseDshModelTuple } from '../../../shared/agent-session/options/model-catalog/dsh-model-id'
 import {
   agentSessionFailureFact,
   providerDiagnostic,
@@ -99,7 +100,10 @@ export async function prepareAcpMessageOptions(
       confirmsListedEffortAtSend(session.spec.agent) &&
       session.options.refusesEffort(value)
     ) {
-      if (session.options.replacedBackend) {
+      if (
+        session.options.replacedBackend ||
+        (session.spec.agent === 'dsh' && !acpEffortOption(session.options.configOptions))
+      ) {
         continue
       }
       const detail = `the selected model has no ${value} reasoning effort. Choose another effort and send again`
@@ -244,6 +248,21 @@ function withListedModel(
       effort: rest.effort ?? named.effort,
       fastMode: rest.fastMode ?? named.fastMode
     }
+  }
+  if (session.spec.agent === 'dsh' && parseDshModelTuple(model)) {
+    // A verified same-provider successor takes precedence over a stale route fallback.
+    const current = session.options.read().current.model
+    if (
+      !current ||
+      !listed.includes(current) ||
+      (listed.length === 1 && parseDshModelTuple(current)?.[0] === parseDshModelTuple(model)?.[0])
+    ) {
+      throw new AgentSessionOptionRejectedError(
+        'Refresh the DSH model list and choose an available model.'
+      )
+    }
+    const { effort: _effort, ...other } = rest
+    return other
   }
   return session.options.replacedBackend && listed.length > 0 ? rest : options
 }

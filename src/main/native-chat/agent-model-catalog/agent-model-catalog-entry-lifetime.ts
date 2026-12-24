@@ -1,5 +1,7 @@
 import {
+  retainsDshListing,
   isPersistedAgentModelCatalogEntryFresh,
+  invalidateAgentModelCatalogVerification,
   withAgentModelCatalogVerification
 } from './agent-model-catalog-hydration'
 import {
@@ -82,13 +84,6 @@ export function retireAgentModelCatalogObservations(
   }
 }
 
-export function agentModelCatalogLaunchAgents(
-  revisions: ReadonlyMap<string, number>,
-  entries: ReadonlyMap<string, AgentModelCatalogEntry>
-): Set<string> {
-  return new Set([...revisions.keys(), ...[...entries.values()].map((entry) => entry.agent)])
-}
-
 export function createAgentModelCatalogEntryFactory(
   entries: ReadonlyMap<string, AgentModelCatalogEntry>,
   retiredObservations: ReadonlySet<string>,
@@ -147,6 +142,20 @@ function writeAgentModelCatalogSuccess(
     state.now
   )
   const previous = state.entries.get(fingerprint)
+  const partialDsh = agent === 'dsh' && success.models.length === 1 && !success.unavailable
+  if (partialDsh) {
+    if (source === 'discovery' && !settled) {
+      return null
+    }
+    if (
+      previous &&
+      !state.retiredObservations.has(fingerprint) &&
+      retainsDshListing(previous, success.models[0].id, state.inputStampFor(fingerprint))
+    ) {
+      return previous
+    }
+    success = { ...success, complete: false }
+  }
   const offlineFallback = settled && source === 'discovery' && success.offlineFallback === true
   const recordOfflineFallback = (): void => {
     state.dueEntries.add(fingerprint)
@@ -224,7 +233,11 @@ function writeAgentModelCatalogSuccess(
       recordOfflineFallback()
     } else {
       if (settled) {
-        state.dueEntries.delete(fingerprint)
+        if (partialDsh) {
+          state.dueEntries.add(fingerprint)
+        } else {
+          state.dueEntries.delete(fingerprint)
+        }
       }
       if ((settled && accountKnown) || success.unavailable) {
         state.failures.listed(fingerprint, agent, success.origin, success.unavailable)
@@ -284,21 +297,6 @@ export function recordAgentModelCatalogProbeFailure(
   state.failures.probeFailed(fingerprint, agent, error)
   if (state.failures.get(fingerprint)?.unavailable) {
     invalidateAgentModelCatalogVerification(state, fingerprint)
-  }
-}
-
-export function invalidateAgentModelCatalogVerification(
-  state: {
-    entries: Map<string, AgentModelCatalogEntry>
-    persistence: AgentModelCatalogPersistence | null
-  },
-  fingerprint: string
-): void {
-  const entry = state.entries.get(fingerprint)
-  if (entry?.inputStamp) {
-    const unverified = withAgentModelCatalogVerification(entry)
-    state.entries.set(fingerprint, unverified)
-    state.persistence?.save(() => [...state.entries.values()], [unverified])
   }
 }
 

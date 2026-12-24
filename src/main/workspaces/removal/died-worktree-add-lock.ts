@@ -9,6 +9,18 @@ import { findRegisteredDeletableWorktree } from './worktree-removal-safety'
 // `git worktree add` holds this lock only while it runs, and creates the checkout right after taking it.
 const GIT_WORKTREE_ADD_LOCK_REASON = 'initializing'
 
+export async function isReleasableDiedAddLock(
+  worktree: Pick<GitWorktreeInfo, 'locked' | 'lockReason' | 'path'>,
+  _repoPath: string,
+  options: LocalProjectWorktreeGitOptions
+): Promise<boolean> {
+  return (
+    !!worktree.locked &&
+    worktree.lockReason === GIT_WORKTREE_ADD_LOCK_REASON &&
+    (await isAlreadyRemovedWorktreePath(worktree.path, options))
+  )
+}
+
 /** Like findRegisteredDeletableWorktree, but first runs `git worktree unlock` on a died add whose checkout is gone: Git never marks a locked row prunable (#17654). */
 export async function findRegisteredWorktreeReleasingDiedAddLock(
   repoPath: string,
@@ -18,11 +30,7 @@ export async function findRegisteredWorktreeReleasingDiedAddLock(
   options: LocalProjectWorktreeGitOptions
 ): Promise<GitWorktreeInfo | null> {
   const worktree = findRegisteredDeletableWorktree(repoPath, worktreePath, worktrees, home)
-  if (
-    !worktree?.locked ||
-    worktree.lockReason !== GIT_WORKTREE_ADD_LOCK_REASON ||
-    !(await isAlreadyRemovedWorktreePath(worktree.path, options))
-  ) {
+  if (!worktree || !(await isReleasableDiedAddLock(worktree, repoPath, options))) {
     return worktree
   }
   await gitExecFileAsync(

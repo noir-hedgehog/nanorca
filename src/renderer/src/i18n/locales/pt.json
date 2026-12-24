@@ -4189,6 +4189,7 @@
         "secretCount_other": "{{count}} segredos",
         "none": "Nenhum",
         "generalDesc": "Nome de exibição, ícone, projeto do Jira e visibilidade na barra lateral",
+        "generalSlimDesc": "Nome de exibição, ícone e visibilidade na barra lateral",
         "contextGroup": "Contexto do projeto",
         "contextGroupDesc": "Código, segredos, servidores MCP e hooks de configuração fornecidos a espaços de trabalho, bots e sandboxes.",
         "membersDesc": "Repositórios Git e pastas sem Git incluídos neste projeto",
@@ -4394,7 +4395,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "Anexe o arquivo novamente.",
-        "attachmentOverLimit": "'{{fileName}}' excede o limite de {{maxMb}} MB para anexos no chat",
         "cliManagedOnServer": "O registro da CLI é gerenciado no servidor Orca, não no navegador."
       }
     },

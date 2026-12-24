@@ -135,20 +135,19 @@ export function withConversationNotes(
   const itemMail = sender === BOT_ITEM_MAIL_SENDER
   const itemAnswer = `if this needs an answer, give it on the item with \`${cliCommand} bot item comment <n> --text '...'\`, attaching any files with \`--file <path>\` on that comment.`
   const slim = process.env.ORCA_SLIM_DESKTOP === '1'
-  const place =
-    itemMail && !slim
-      ? `[Orca: ${itemAnswer}${
-          !bound
-            ? ''
-            : bound.answersThere
-              ? ` Your final message goes to ${bound.place} with the outcome.`
-              : ` This mail did not come from ${bound.place}, so your final message stays in Orca.`
-        }]`
-      : !bound
-        ? null
-        : bound.answersThere
-          ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
-          : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Orca.]`
+  const place = itemMail
+    ? `[Orca: ${itemAnswer}${
+        !bound
+          ? ''
+          : bound.answersThere
+            ? ` Your final message goes to ${bound.place} with the outcome.`
+            : ` This mail did not come from ${bound.place}, so your final message stays in Orca.`
+      }]`
+    : !bound
+      ? null
+      : bound.answersThere
+        ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
+        : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Orca.]`
   const placed = [{ type: 'text' as const, text: place ? `${text}\n\n${place}` : text }]
   if (slim || itemMail || bound?.answersThere) {
     return [placed]

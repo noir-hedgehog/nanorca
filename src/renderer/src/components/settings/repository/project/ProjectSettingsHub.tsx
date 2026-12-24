@@ -130,10 +130,17 @@ export function ProjectSettingsHub({
         <SettingsNavigationRow
           icon={<Settings2 className="size-4" />}
           title={t('settings.project.hub.general', 'General')}
-          description={t(
-            'settings.project.hub.generalDesc',
-            'Display name, icon, Jira project, and sidebar visibility'
-          )}
+          description={
+            process.env.ORCA_SLIM_DESKTOP === '1'
+              ? t(
+                  'settings.project.hub.generalSlimDesc',
+                  'Display name, icon, and sidebar visibility'
+                )
+              : t(
+                  'settings.project.hub.generalDesc',
+                  'Display name, icon, Jira project, and sidebar visibility'
+                )
+          }
           onClick={() => onOpenSubpage('general')}
         />
       </SettingsGroup>

@@ -1,3 +1,4 @@
+import { dshPickerSelection } from '../model-catalog/dsh-picker-selection'
 import type {
   AgentSessionOptionCatalog,
   CatalogModel,
@@ -24,7 +25,7 @@ import {
   type StructuredAgentSessionOptionRecord
 } from '../reconciliation/structured-agent-session-option-state'
 import { withUnlistedEffort } from '../model-catalog/structured-agent-session-unlisted-effort'
-import { unlistedModelLabel } from '../model-catalog/model-id-label'
+import { unlistedModelLabel, unlistedModelDescription } from '../model-catalog/model-id-label'
 import { listedModelDescribing } from '../model-catalog/structured-agent-session-listed-model'
 import { structuredAgentSessionPermissionDescriptor } from '../permissions/structured-agent-session-permission-option'
 import { structuredAgentSessionInteractionDescriptor } from '../permissions/agent-session-interaction-mode'
@@ -134,17 +135,15 @@ export function structuredAgentSessionDisplayCatalog(
 }
 
 function drawnModelControls(state: StructuredAgentSessionOptionState) {
-  const { record } = state
   const displayCatalog = structuredAgentSessionDisplayCatalog(state)
   if (
     !displayCatalog ||
-    (state.catalogSource === 'seed' && structuredAgentSessionModelId(record, 'own') === null)
+    (state.catalogSource === 'seed' && structuredAgentSessionModelId(state.record, 'own') === null)
   ) {
     return null
   }
   // Before discovery, name only accepted input; static rows cannot supply installed capabilities.
-  const catalog =
-    state.catalogSource === 'seed' ? { ...displayCatalog, models: [] } : displayCatalog
+  const { catalog, record } = dshPickerSelection(state, displayCatalog)
   const models = withTrackedNativeChatModel(catalog, catalog.models, {
     agent: record.agent,
     model: record.values.model
@@ -255,7 +254,11 @@ function withFallbackModel(
   if (kind.type !== 'select' || kind.choices.some((choice) => choice.value === model)) {
     return { ...option, fallbackModel: model }
   }
-  const choice = { value: model, label: unlistedModelLabel(agent, model), description: model }
+  const choice = {
+    value: model,
+    label: unlistedModelLabel(agent, model),
+    description: unlistedModelDescription(agent, model)
+  }
   return { ...option, fallbackModel: model, kind: { ...kind, choices: [...kind.choices, choice] } }
 }
 

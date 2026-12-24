@@ -106,69 +106,75 @@ export function ConnectIntegrationsList(): React.JSX.Element {
           <IntegrationCardGroup>
             <GitHubIntegrationCard />
             <GitLabIntegrationCard />
-            <BitbucketIntegrationCard />
-            <AzureDevOpsIntegrationCard />
-            <GiteaIntegrationCard />
+            {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+              <>
+                <BitbucketIntegrationCard />
+                <AzureDevOpsIntegrationCard />
+                <GiteaIntegrationCard />
+              </>
+            )}
           </IntegrationCardGroup>
         </IntegrationStep>
 
-        <IntegrationStep
-          index={1}
-          state={flow.task}
-          expanded={taskExpanded}
-          title={t(
-            'auto.components.feature.wall.ConnectIntegrationsList.task_step_title',
-            'Start agents on your tasks without leaving Orca'
-          )}
-          description={t(
-            'auto.components.feature.wall.ConnectIntegrationsList.33b650af52',
-            'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
-          )}
-          summary={
-            status.trackerProviderName ? (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.feature.wall.ConnectIntegrationsList.tasksConnectedSummary',
-                  '<sources/> connected for tasks'
-                )}
-                components={{ sources: <TaskSourceNameList names={status.taskSourceNames} /> }}
-              />
-            ) : (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.feature.wall.ConnectIntegrationsList.codeHostTasksSummary',
-                  '<provider>{{provider}}</provider> issues available as tasks · add Linear or Jira if your team plans work there',
-                  { provider: status.codeHostTaskProviderName }
-                )}
-                components={{ provider: <span className="font-semibold text-foreground" /> }}
-              />
-            )
-          }
-          onToggle={() =>
-            setTaskToggle({
-              expanded: !taskExpanded,
-              whenTrackerDone: trackerDone,
-              whenReviewDone: reviewDone
-            })
-          }
-        >
-          <IntegrationCardGroup>
-            <LinearIntegrationCard />
-            <JiraIntegrationCard />
-          </IntegrationCardGroup>
-          <p className="px-1 pt-0.5 text-[12px] leading-snug text-muted-foreground">
-            {t(
-              'auto.components.feature.wall.ConnectIntegrationsList.code_host_tasks_caption',
-              "Your code host's issues also work as tasks."
+        {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+          <IntegrationStep
+            index={1}
+            state={flow.task}
+            expanded={taskExpanded}
+            title={t(
+              'auto.components.feature.wall.ConnectIntegrationsList.task_step_title',
+              'Start agents on your tasks without leaving Orca'
             )}
-          </p>
-          <IntegrationCardGroup>
-            <GitHubIntegrationCard />
-            <GitLabIntegrationCard />
-          </IntegrationCardGroup>
-        </IntegrationStep>
+            description={t(
+              'auto.components.feature.wall.ConnectIntegrationsList.33b650af52',
+              'Connect where your team tracks work. Orca starts workspaces with the issue title, link, and context already attached.'
+            )}
+            summary={
+              status.trackerProviderName ? (
+                <Trans
+                  i18n={i18n}
+                  defaults={t(
+                    'auto.components.feature.wall.ConnectIntegrationsList.tasksConnectedSummary',
+                    '<sources/> connected for tasks'
+                  )}
+                  components={{ sources: <TaskSourceNameList names={status.taskSourceNames} /> }}
+                />
+              ) : (
+                <Trans
+                  i18n={i18n}
+                  defaults={t(
+                    'auto.components.feature.wall.ConnectIntegrationsList.codeHostTasksSummary',
+                    '<provider>{{provider}}</provider> issues available as tasks · add Linear or Jira if your team plans work there',
+                    { provider: status.codeHostTaskProviderName }
+                  )}
+                  components={{ provider: <span className="font-semibold text-foreground" /> }}
+                />
+              )
+            }
+            onToggle={() =>
+              setTaskToggle({
+                expanded: !taskExpanded,
+                whenTrackerDone: trackerDone,
+                whenReviewDone: reviewDone
+              })
+            }
+          >
+            <IntegrationCardGroup>
+              <LinearIntegrationCard />
+              <JiraIntegrationCard />
+            </IntegrationCardGroup>
+            <p className="px-1 pt-0.5 text-[12px] leading-snug text-muted-foreground">
+              {t(
+                'auto.components.feature.wall.ConnectIntegrationsList.code_host_tasks_caption',
+                "Your code host's issues also work as tasks."
+              )}
+            </p>
+            <IntegrationCardGroup>
+              <GitHubIntegrationCard />
+              <GitLabIntegrationCard />
+            </IntegrationCardGroup>
+          </IntegrationStep>
+        )}
       </div>
     </IntegrationCardPresentationProvider>
   )

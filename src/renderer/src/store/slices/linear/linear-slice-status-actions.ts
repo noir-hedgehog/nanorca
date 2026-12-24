@@ -212,6 +212,9 @@ export function createLinearStatusActions(
 ): Pick<LinearSlice, 'checkLinearConnection'> {
   return {
     checkLinearConnection: async (force = false) => {
+      if (process.env.ORCA_SLIM_DESKTOP === '1') {
+        return
+      }
       await readLinearAccountStatus(set, get, getLinearReadScope(get().settings), false, force)
     }
   }

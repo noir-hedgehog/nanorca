@@ -224,10 +224,13 @@ export function buildSetupSettingsSections(
     {
       id: 'integrations',
       title: t('auto.hooks.useSettingsNavigationMetadata.2b043783ef', 'Integrations'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.33a5e1d597',
-        'Connect GitHub, GitLab, Linear, and source-hosting services.'
-      ),
+      description:
+        process.env.ORCA_SLIM_DESKTOP === '1'
+          ? 'GitHub · GitLab'
+          : t(
+              'auto.hooks.useSettingsNavigationMetadata.33a5e1d597',
+              'Connect GitHub, GitLab, Linear, and source-hosting services.'
+            ),
       icon: Blocks,
       searchEntries: getIntegrationsPaneSearchEntries(),
       group: 'setup'

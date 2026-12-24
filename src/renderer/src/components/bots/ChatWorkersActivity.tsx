@@ -12,7 +12,9 @@ import { ActivitySection, workersHeading } from './ActivitySection'
 import { WorkerActivityRow } from './WorkerActivityRow'
 
 /** The focused chat's workers: open ones (counted only while working), then those that ended; all under "Workers" once none is open. */
-export function ChatWorkersActivity(): React.JSX.Element | null {
+export function ChatWorkersActivity({
+  liveOnly = false
+}: { liveOnly?: boolean } = {}): React.JSX.Element | null {
   const t = useTranslate()
   const { tab, target, workers } = useFocusedChatWorkers(true)
   if (!tab || workers.length === 0) {
@@ -22,6 +24,9 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
   const origin = t('bots.activity.startedIn', 'Started in {{name}}', { name: chatName })
   const running = workers.filter(sessionWorkerIsRunning)
   const ended = workers.filter((worker) => !sessionWorkerIsRunning(worker))
+  const activeCount = running.filter(
+    (worker) => sessionWorkerLook(worker).group === 'working'
+  ).length
   const row = (worker: OrchestrationSessionWorker): React.JSX.Element => (
     <WorkerActivityRow
       key={worker.dispatchId}
@@ -35,6 +40,13 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
       worker={worker}
       canStop={canStopOrchestrationWorker(target)}
       target={target}
+      detail={
+        liveOnly && sessionWorkerIsRunning(worker) && worker.progressNote ? (
+          <span className="line-clamp-2 break-words text-2xs text-muted-foreground">
+            {worker.progressNote}
+          </span>
+        ) : undefined
+      }
       onOpen={
         sessionWorkerNeverStarted(worker)
           ? undefined
@@ -42,17 +54,21 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
       }
     />
   )
+  if (liveOnly) {
+    if (!running.length) {
+      return null
+    }
+    return (
+      <ActivitySection title={workersHeading(activeCount)}>
+        <div className="scrollbar-sleek max-h-40 overflow-y-auto">{running.map(row)}</div>
+      </ActivitySection>
+    )
+  }
   return (
     <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
       {running.length > 0 ? (
         <>
-          <ActivitySection
-            title={workersHeading(
-              running.filter((worker) => sessionWorkerLook(worker).group === 'working').length
-            )}
-          >
-            {running.map(row)}
-          </ActivitySection>
+          <ActivitySection title={workersHeading(activeCount)}>{running.map(row)}</ActivitySection>
           {ended.length > 0 ? (
             <ActivitySection title={t('bots.activity.completed', 'Completed')}>
               {ended.map(row)}

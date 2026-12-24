@@ -22,6 +22,16 @@ export function workerActivityBadgeLabel(
   }
 }
 
+export function workerMessageBadge(
+  worker: OrchestrationSessionWorker,
+  isStart: boolean,
+  timestamp: number | null | undefined
+): WorkerActivityBadge | 'failed' | null {
+  // The start row represents the whole run. Earlier messages predate its failure.
+  const beforeFailure = !isStart && (timestamp ?? Infinity) < (worker.settledAt ?? 0)
+  return worker.state === 'failed' && !beforeFailure ? 'failed' : sessionWorkerActivityBadge(worker)
+}
+
 export function sessionWorkerActivityBadge(
   worker: Pick<
     OrchestrationSessionWorker,

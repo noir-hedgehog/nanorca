@@ -1,3 +1,4 @@
+import { DSH_LAUNCH_SPEC } from '../../dsh/dsh-acp-launch-spec'
 import { existsSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -248,3 +249,45 @@ describe('createAcpModelCatalogProbe private folder cleanup', () => {
     expect(existsSync(observedCwd)).toBe(false)
   })
 })
+
+it.each([true, false])(
+  'retries a singleton DSH list in a fresh private session (recovers: %s)',
+  async (recovers) => {
+    const dataDirectory = await makeTempDir('orca-dsh-private-')
+    const ids = ['glm-5.3', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash-1214', 'kimi-k3'].map(
+      (name) => JSON.stringify(['aliyun', name])
+    )
+    const folders = new Set<string>()
+    const probe = createAcpModelCatalogProbe(DSH_LAUNCH_SPEC, {
+      dataDirectory,
+      homePath: dataDirectory,
+      resolveEnvironment: async () => ({ PATH: '/usr/bin' }),
+      resolveCommand: () => '/usr/bin/dsh',
+      probeVersion: async () => ({ version: '0.3.0-rc.2' }),
+      connectSession: () => {
+        const { connection } = makeFakeSessionConnection({
+          exitOnClose: true,
+          onStart: (cwd) => folders.add(cwd)
+        })
+        return {
+          ...connection,
+          start: async (input) => {
+            const session = await connection.start(input)
+            const rows = recovers && folders.size > 1 ? ids : [ids[1]]
+            session.response.models = {
+              currentModelId: ids[1],
+              availableModels: rows.map((modelId) => ({ modelId, name: modelId }))
+            }
+            return session
+          }
+        }
+      }
+    })
+    const result = await probe({ variable: 'DSH_HOME', path: dataDirectory })
+    expect(result.models.map((row) => row.id)).toEqual(recovers ? ids : [ids[1]])
+    expect(result.configured?.model).toBe(ids[1])
+    expect(result.complete === false).toBe(!recovers)
+    expect(folders.size).toBe(recovers ? 2 : 3)
+    expect([...folders].some((folder) => existsSync(folder))).toBe(false)
+  }
+)

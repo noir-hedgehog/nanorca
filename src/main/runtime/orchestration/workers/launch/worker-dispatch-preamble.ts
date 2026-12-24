@@ -123,7 +123,18 @@ export function buildDispatchPreamble(params: PreambleParams): string {
   if (process.env.ORCA_SLIM_DESKTOP === '1') {
     const completion = `${cli} orchestration send --from ${params.workerHandle} --type worker_done --subject "<subject>" --body "<result>" --task-id ${params.taskId} --dispatch-id ${params.dispatchId} --outcome succeeded`
     const drift = params.baseDrift?.behind ? buildDriftSection(params.baseDrift) : ''
-    return [dispatchIdentityLines(params), completion, drift, '=== TASK ===', params.taskSpec]
+    const from = `${cli} orchestration`
+    return [
+      dispatchIdentityLines(params),
+      'Work only on this brief. Do not delegate further unless explicitly authorized. Ask your coordinator for missing details.',
+      `At meaningful milestones: ${from} task-update --from ${params.workerHandle} --note "<brief progress>"`,
+      `If blocked, ask and yield: ${from} ask --from ${params.workerHandle} --question "<question>"`,
+      'Finish once with a summary, evidence and remaining issues. Use --outcome failed if unable to finish.',
+      completion,
+      drift,
+      '=== TASK ===',
+      params.taskSpec
+    ]
       .filter(Boolean)
       .join('\n')
   }

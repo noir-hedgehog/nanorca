@@ -5,7 +5,10 @@ export async function refreshExplicitProviderUsage(
   rateLimits: RateLimitService | null,
   provider: ExplicitUsageRefreshProvider
 ): Promise<void> {
-  if (process.env.ORCA_SLIM_SERVER === '1' && !['codex', 'cursor', 'deepseek'].includes(provider)) {
+  if (
+    process.env.ORCA_SLIM_SERVER === '1' &&
+    !['codex', 'cursor', 'deepseek', 'antigravity'].includes(provider)
+  ) {
     throw new Error('Unsupported usage provider')
   }
   if (!rateLimits) {

@@ -41,7 +41,7 @@ export const ONBOARDING_FEATURE_SETUP_IDS: readonly OnboardingFeatureSetupId[] =
   'browserUse',
   'computerUse',
   'orchestration',
-  'linearTickets'
+  ...(process.env.ORCA_SLIM_DESKTOP === '1' ? [] : ['linearTickets' as const])
 ]
 
 const FEATURE_SKILL_NAMES: Record<OnboardingFeatureSetupId, string> = {

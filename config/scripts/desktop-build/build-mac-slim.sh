@@ -17,6 +17,7 @@ node config/scripts/native-build/build-orca-sidecar.mjs
 node -e 'import("./config/scripts/native-build/build-journal-file-lock.mjs").then(m=>m.buildJournalFileLock(require("path").resolve("native/journal-file-lock/.build/arm64/journal-file-lock"),"arm64"))'
 # Build the private CLI without installing the development dispatcher.
 node config/scripts/cli-build/build-cli.mjs
+node config/scripts/skills/bundle-generation/build-slim-skills.mjs
 node config/scripts/cli-build/verify-cli-bin.mjs --fix-executable --fix-package-json
 pnpm run build:electron-vite
 pnpm exec electron-builder --config config/electron-builder.slim.cjs --mac dir --arm64 --publish never

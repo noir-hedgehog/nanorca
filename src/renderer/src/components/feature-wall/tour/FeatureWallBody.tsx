@@ -120,8 +120,12 @@ export function FeatureWallBody(props: {
                 : 'max-w-[400px]'
               : 'max-w-[480px]'
   const settingContent = isTasks ? (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <LinearRow compact />
+    <div
+      className={
+        process.env.ORCA_SLIM_DESKTOP === '1' ? undefined : 'grid grid-cols-1 gap-3 md:grid-cols-2'
+      }
+    >
+      {process.env.ORCA_SLIM_DESKTOP !== '1' && <LinearRow compact />}
       <GitHubRow compact />
     </div>
   ) : isAgentsStatuses && props.settings ? (

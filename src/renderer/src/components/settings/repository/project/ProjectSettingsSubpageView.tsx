@@ -107,12 +107,14 @@ export function ProjectSettingsSubpageView(
             >
               <RepositoryIconPicker repo={repo} updateRepo={updateSelectedRepo} />
             </div>
-            <RepositoryJiraProjectSection
-              key={`${selectedHostId}:${repo.id}`}
-              repo={repo}
-              updateRepo={updateSelectedRepo}
-              forceVisible
-            />
+            {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+              <RepositoryJiraProjectSection
+                key={`${selectedHostId}:${repo.id}`}
+                repo={repo}
+                updateRepo={updateSelectedRepo}
+                forceVisible
+              />
+            )}
           </SettingsGroup>
           <RepositorySidebarVisibilitySection
             repo={repo}

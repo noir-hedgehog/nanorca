@@ -3173,6 +3173,7 @@
         "secretCount_other": "{{count}} secrets",
         "none": "None",
         "generalDesc": "Display name, icon, Jira project, and sidebar visibility",
+        "generalSlimDesc": "Display name, icon, and sidebar visibility",
         "contextGroup": "Project context",
         "contextGroupDesc": "Code, secrets, MCP servers, and setup hooks provided to workspaces, bots, and sandboxes.",
         "membersDesc": "Git repositories and non-git folders included in this project",
@@ -3493,7 +3494,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "Attach the file again.",
-        "attachmentOverLimit": "'{{fileName}}' is over the {{maxMb}} MB chat attachment limit",
         "cliManagedOnServer": "CLI registration is managed on the Orca server, not in the web browser."
       }
     },
@@ -30251,6 +30251,34 @@
     }
   },
   "bots": {
+    "pins": {
+      "pinFile": "Pin file to Home",
+      "unpinFile": "Unpin file",
+      "pinMessage": "Pin message to Home",
+      "unpinMessage": "Unpin message",
+      "storageError": "Couldn’t save pinned items on this computer.",
+      "add": "Add a pin",
+      "pickError": "Could not select a file.",
+      "example": "https://example.org",
+      "url": "Link address",
+      "invalid": "Enter an HTTP or HTTPS link without login details.",
+      "name": "Name (optional)",
+      "link": "Pin link",
+      "file": "Choose a file on this computer",
+      "hint": "To pin a message, use the pin next to Reply in the chat.",
+      "search": "Search pins",
+      "added": "Pinned to Home",
+      "unavailable": "Could not open this pin. Check the source and your access.",
+      "heading": "Pinned",
+      "unpin": "Unpin",
+      "removeName": "Unpin {{name}}",
+      "removed": "Unpinned",
+      "readError": "Could not read pinned items.",
+      "noMatch": "No matching pins",
+      "empty": "Pin a message, link or file here.",
+      "pin": "Pin to Home",
+      "message": "Message"
+    },
     "sharedAgents": {
       "ownerOffline": "{{ownerName}}’s computer is offline",
       "unshared": "This agent is no longer shared."

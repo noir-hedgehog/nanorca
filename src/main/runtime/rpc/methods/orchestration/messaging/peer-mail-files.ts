@@ -1,12 +1,11 @@
 // `send --on <server> --to bot:<name> --item <n> --file`: each file is copied to the paired Orca's
 // attachment store first, with the upload calls a desktop uses to paste into a server's chat; the mail
 // then names the stored paths, and that Orca admits them into the item's chat.
-import { readFile, stat } from 'node:fs/promises'
+import { lstat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../shared/schema/lazy-zod-schema'
 import {
-  AGENT_SESSION_ATTACHMENT_MAX_BYTES,
   sanitizeAgentSessionAttachmentName,
   AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT,
   AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES
@@ -14,7 +13,7 @@ import {
 import { BOT_ITEM_COMMENT_FILE_MAX_COUNT } from '../../../../../../shared/bots/bot-items'
 import { isAgentInlineImagePath } from '../../../../../../shared/native-chat/input/composer/agent-inline-image-types'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
-import { uploadBufferWith } from '../../../../../ipc/agent-attachments/agent-session-attachment-upload'
+import { uploadAttachmentFileWith } from '../../../../../ipc/agent-attachments/agent-session-attachment-upload'
 import type { OrchestrationWorkerServer } from '../../../../orchestration/federation/environment-transport'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -58,19 +57,24 @@ export async function uploadPeerMailFiles(
   if (files.length - imageCount > BOT_ITEM_COMMENT_FILE_MAX_COUNT) {
     throw refused(`A message takes up to ${BOT_ITEM_COMMENT_FILE_MAX_COUNT} files besides images.`)
   }
-  const sizes = await Promise.all(
+  const snapshots = await Promise.all(
     files.map(async (path) => {
-      const info = await stat(path).catch(() => null)
+      const info = await lstat(path).catch(() => null)
       if (!info?.isFile()) {
         throw refused(`${basename(path)} can't be read.`)
       }
-      if (info.size > AGENT_SESSION_ATTACHMENT_MAX_BYTES) {
-        throw refused(`${basename(path)} is over ${AGENT_SESSION_ATTACHMENT_MAX_BYTES / MB} MB.`)
+      return {
+        byteLength: info.size,
+        inode: info.ino,
+        deviceId: info.dev,
+        modifiedAtMs: info.mtimeMs
       }
-      return info.size
     })
   )
-  const imageBytes = sizes.reduce((sum, size, index) => (isImage[index] ? sum + size : sum), 0)
+  const imageBytes = snapshots.reduce(
+    (sum, file, index) => (isImage[index] ? sum + file.byteLength : sum),
+    0
+  )
   if (imageBytes > AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES) {
     throw refused(
       `These images add up to ${Math.ceil(imageBytes / MB)} MB. A message takes up to ${AGENT_SESSION_MESSAGE_IMAGE_MAX_TOTAL_BYTES / MB} MB.`
@@ -96,15 +100,12 @@ export async function uploadPeerMailFiles(
   }
   const stored: string[] = []
   for (const [index, path] of files.entries()) {
-    const buffer = await readFile(path)
-    if (buffer.byteLength !== sizes[index]) {
-      throw refused(`${basename(path)} changed while it was sent.`)
-    }
-    const { path: storedPath } = await uploadBufferWith(
+    const { path: storedPath } = await uploadAttachmentFileWith(
       call,
       shown.data.item.chat.id,
+      path,
       basename(path),
-      buffer
+      snapshots[index]!
     )
     stored.push(storedPath)
   }

@@ -1,3 +1,4 @@
+import { fullerDshCatalog, degradedDshAnswer } from './model-catalog/dsh-picker-selection'
 import type { AgentSessionOptionCatalog } from './catalog-providers/agent-session-option-catalog-types'
 import {
   discoveredModel,
@@ -124,7 +125,10 @@ export function applyStructuredAgentSessionModelCatalog(
   ) {
     state = { ...state, listingInProgress, catalogNamesConfiguredModel }
   }
-  if (state.catalogSource === 'live' && !installed) {
+  // A degraded DSH child can report only its current model. A fuller
+  // account listing must still reach the open picker.
+  const fullerDsh = fullerDshCatalog(state, catalog)
+  if (state.catalogSource === 'live' && !installed && !fullerDsh) {
     return enrichStructuredAgentEfforts(state, catalog)
   }
   const models =
@@ -149,7 +153,11 @@ export function applyStructuredAgentSessionModelCatalog(
       models,
       ...(namesDefault ? { defaultModelIsCliDefault: true } : {})
     },
-    ...(installed ? { verifiedModelIds } : {}),
+    ...(fullerDsh
+      ? { verifiedModelIds: models.map((row) => row.id) }
+      : installed
+        ? { verifiedModelIds }
+        : {}),
     catalogSource: state.catalogSource === 'live' ? 'live' : 'host',
     acceptedInputSources: state.optionsAnswerPresent
       ? state.acceptedInputSources
@@ -179,7 +187,7 @@ export function applyStructuredAgentSessionOptions(
     delete acceptedInputSources.effort
   }
   const installed = usesInstalledAgentModelCatalog(state.record.agent, launch.coherentCatalog)
-  const keepCatalog = installed || result.modelsKnown === false
+  const keepCatalog = installed || result.modelsKnown === false || degradedDshAnswer(state, result)
   let answeredCatalog = structuredAgentSessionOptionCatalog(seed, result, state.record.agent)
   if (usesModelSpecificAcpEfforts(state.record.agent)) {
     answeredCatalog = {

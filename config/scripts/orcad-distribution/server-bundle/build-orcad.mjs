@@ -359,7 +359,7 @@ if (process.env.ORCA_SLIM_SERVER === '1') {
       /\/(?:orcad-emulator-bridge|emulator-bridge|runtime-emulator-commands|runtime-mobile-(?:dictation-controller|speech-catalog)|runtime-browser-screencast-controller)\.ts$/.test(
         m
       ) ||
-      /@anthropic-ai\/claude-agent-sdk|\/(?:pi\/rpc-runtime-registration|claude\/structured\/(?:claude-structured-session-adapter|dispatch\/claude-structured-dispatch\.|startup\/claude-structured-session-|turns\/claude-structured-turn)|(?!cursor\/|dsh\/)[^/]+\/[^/]+-acp-launch-spec\.ts|runtime\/rpc\/methods\/(?:browser|computer|speech|emulator)\/|opencode\/acp\/opencode-acp-connection|speech\/stt-worker\.|computer\/computer-sidecar\.)/.test(
+      /@anthropic-ai\/claude-agent-sdk|\/(?:pi\/rpc-runtime-registration|claude\/structured\/(?:claude-structured-session-adapter|dispatch\/claude-structured-dispatch\.|startup\/claude-structured-session-|turns\/claude-structured-turn)|(?!cursor\/|dsh\/|antigravity\/)[^/]+\/[^/]+-acp-launch-spec\.ts|runtime\/rpc\/methods\/(?:browser|computer|speech|emulator)\/|opencode\/acp\/opencode-acp-connection|speech\/stt-worker\.|computer\/computer-sidecar\.)/.test(
         m
       )
   )

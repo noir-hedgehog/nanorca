@@ -1,3 +1,4 @@
+import { BotFilePin, BotMessagePin } from '@/components/bots/pins/BotMessagePin'
 import {
   Copy,
   ExternalLink,
@@ -67,6 +68,9 @@ export function NativeChatContextMenuTargetItems({
             : t('auto.components.activity.ActivityThreadContextMenu.copyPath', 'Copy Path')}
         </DropdownMenuItem>
       ) : null}
+      {process.env.ORCA_SLIM_DESKTOP === '1' && link?.fileSource ? (
+        <BotFilePin {...link.fileSource} />
+      ) : null}
       {codeText ? (
         <DropdownMenuItem onSelect={() => copyText(toCodeClipboardText(codeText))}>
           <Copy />
@@ -84,6 +88,11 @@ export function NativeChatContextMenuTargetItems({
           <Reply />
           {t('components.native-chat.reply.action', 'Reply')}
         </DropdownMenuItem>
+      ) : null}
+      {process.env.ORCA_SLIM_DESKTOP === '1' &&
+      replyTo &&
+      !replyTo.from.closest('[data-native-chat-subagent-view]') ? (
+        <BotMessagePin source={replyTo.source} menu />
       ) : null}
       {rewindItemId && rewind ? (
         <NativeChatRewindMenuItem itemId={rewindItemId} rewind={rewind} />

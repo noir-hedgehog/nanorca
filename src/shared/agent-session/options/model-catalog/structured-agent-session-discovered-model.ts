@@ -7,7 +7,7 @@ import type { AgentSessionOptionChoice } from '../../agent-session-wire'
 import type { AgentSessionOptionsResult } from '../protocol/agent-session-options-result'
 import type { AgentType } from '../../../agent-status/contracts/agent-status-types'
 import { usesModelSpecificAcpEfforts } from './agent-model-catalog-ownership'
-import { unlistedModelLabel } from './model-id-label'
+import { unlistedModelLabel, unlistedModelDescription } from './model-id-label'
 
 export function structuredModelEfforts(
   model: AgentSessionOptionsResult['models'][number]
@@ -113,7 +113,7 @@ export function structuredAgentSessionOptionCatalog(
     models.push({
       id: result.current.model,
       label: unlistedModelLabel(agent, result.current.model),
-      description: result.current.model,
+      description: unlistedModelDescription(agent, result.current.model),
       options: seed.unknownModelOptions ?? []
     })
   }

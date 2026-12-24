@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { MAIN_BUILD_ENTRY_POINTS } from './main-build-entry-points'
 import { darkBuildDefinesWithFold, layoutOwnerSwitchFoldPlugins } from './layout-owner-switch-fold'
@@ -53,6 +54,9 @@ function slimDesktopPlugins(): Plugin[] {
       name: 'slim-desktop',
       enforce: 'pre',
       async resolveId(source, importer) {
+        if (/(?:^|\/)bundled-skill-sources(?:\.ts)?$/.test(source)) {
+          return resolve('out/slim-skill-sources.mjs')
+        }
         if (
           !/\/(?:acp-launch-registry|managed-agent-hook-registry|managed-agent-cli-definitions|agent-cli-update-service)(?:\.ts)?$/.test(
             source

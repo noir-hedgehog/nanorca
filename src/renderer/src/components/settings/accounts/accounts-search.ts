@@ -6,18 +6,15 @@ import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
 import { getAccountsGeminiSearchEntries } from './accounts-gemini-search'
 import * as copilot from './accounts-copilot-search'
 import * as deepseek from './accounts-deepseek-search'
-import {
-  ACCOUNTS_MINIMAX_SECTION_ID,
-  getAccountsMiniMaxSearchEntries
-} from './accounts-minimax-search'
+import * as minimax from './accounts-minimax-search'
 import { getRunningSessionSwitchSearchEntries } from './running-session-switch-search'
 
 export { getAccountsDeepSeekSearchEntries } from './accounts-deepseek-search'
-export { getAccountsMiniMaxSearchEntries }
+export { getAccountsMiniMaxSearchEntries } from './accounts-minimax-search'
 
 export const ACCOUNTS_SECTION_IDS = {
   codex: 'accounts-codex',
-  minimax: ACCOUNTS_MINIMAX_SECTION_ID,
+  minimax: minimax.ACCOUNTS_MINIMAX_SECTION_ID,
   grok: 'accounts-grok',
   antigravity: 'accounts-antigravity',
   cursor: 'accounts-cursor',
@@ -290,6 +287,7 @@ export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsS
   process.env.ORCA_SLIM_DESKTOP === '1'
     ? [
         ...getAccountsCodexSearchEntries(),
+        ...getAccountsAntigravitySearchEntries(),
         ...getAccountsCursorSearchEntries(),
         ...deepseek.getAccountsDeepSeekSearchEntries()
       ]
@@ -298,7 +296,7 @@ export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsS
         ...getAccountsClaudeSearchEntries(),
         ...getAccountsCodexSearchEntries(),
         ...getAccountsOpencodeSearchEntries(),
-        ...getAccountsMiniMaxSearchEntries(),
+        ...minimax.getAccountsMiniMaxSearchEntries(),
         ...getAccountsGrokSearchEntries(),
         ...getAccountsAntigravitySearchEntries(),
         ...getAccountsGeminiSearchEntries(),

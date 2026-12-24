@@ -146,10 +146,14 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
   return (
     <SettingsGroup
       title={t('auto.components.settings.TasksPane.setupTitle', 'Task management setup')}
-      description={t(
-        'auto.components.settings.TasksPane.setupDescription',
-        'Finish connect + visibility for each provider in one place. Linear also needs the agent skill so coding agents can read and update tickets. At least one provider must stay visible.'
-      )}
+      description={
+        process.env.ORCA_SLIM_DESKTOP === '1'
+          ? ''
+          : t(
+              'auto.components.settings.TasksPane.setupDescription',
+              'Finish connect + visibility for each provider in one place. Linear also needs the agent skill so coding agents can read and update tickets. At least one provider must stay visible.'
+            )
+      }
     >
       {stalledVisible.length > 0 ? (
         <div className="my-4 rounded-xl border border-status-warning-border bg-status-warning-background px-3.5 py-3 text-xs text-muted-foreground">
@@ -175,10 +179,14 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
 
       <SearchableSetting
         title={t('auto.components.settings.TasksPane.30255b39dc', 'Task providers')}
-        description={t(
-          'auto.components.settings.TasksPane.providersDescription',
-          'Each card walks through connection (and skill, for Linear) plus whether it appears in Tasks.'
-        )}
+        description={
+          process.env.ORCA_SLIM_DESKTOP === '1'
+            ? ''
+            : t(
+                'auto.components.settings.TasksPane.providersDescription',
+                'Each card walks through connection (and skill, for Linear) plus whether it appears in Tasks.'
+              )
+        }
         keywords={getTasksPaneSearchKeywords()}
         className="divide-y divide-border"
       >
@@ -254,10 +262,11 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
         >
           {t('auto.components.settings.TasksPane.integrationsLink', 'Integrations')}
         </Button>
-        {t(
-          'auto.components.settings.TasksPane.skillHint',
-          '. After Linear is connected, usage examples stay under Settings → Linear.'
-        )}
+        {process.env.ORCA_SLIM_DESKTOP !== '1' &&
+          t(
+            'auto.components.settings.TasksPane.skillHint',
+            '. After Linear is connected, usage examples stay under Settings → Linear.'
+          )}
       </p>
     </SettingsGroup>
   )

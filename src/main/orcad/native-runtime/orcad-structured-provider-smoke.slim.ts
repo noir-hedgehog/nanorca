@@ -10,16 +10,17 @@ import { TUI_AGENT_CONFIG } from '../../../shared/agent-launch/catalog/tui-agent
 import { NATIVE_CHAT_AGENTS } from '../../../shared/agent-launch/permissions/agent-chat-permission-support'
 
 export async function smokeLoadOrcadStructuredProviders(): Promise<void> {
-  const expected = ['codex', 'cursor', 'dsh']
+  const expected = ['codex', 'cursor', 'dsh', 'antigravity']
   deepStrictEqual(
     STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.map((r) => r.definition.agent),
     expected
   )
   deepStrictEqual(
     ACP_LAUNCH_SPECS.map((s) => s.agent),
-    ['cursor', 'dsh']
+    ['cursor', 'dsh', 'antigravity']
   )
   strictEqual(ACP_LAUNCH_SPECS[1].command, 'dsh')
+  strictEqual(ACP_LAUNCH_SPECS[2].command, 'agy')
   deepStrictEqual(
     MANAGED_AGENT_HOOK_TARGETS.map((t) => t.agent),
     expected
@@ -35,5 +36,5 @@ export async function smokeLoadOrcadStructuredProviders(): Promise<void> {
   )
   deepStrictEqual(BOT_AGENTS, expected)
   deepStrictEqual(NATIVE_CHAT_AGENTS, expected)
-  deepStrictEqual(Object.keys(TUI_AGENT_CONFIG).sort(), expected)
+  deepStrictEqual(Object.keys(TUI_AGENT_CONFIG).sort(), [...expected].sort())
 }

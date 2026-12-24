@@ -38,6 +38,7 @@ import { backfillFolderScopeConnectionIds } from '../../restoring-sessions/folde
 import { prepareLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import { prepareLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
+import { keepBotWorkspacesCleanupOffForExistingProfiles } from './bot-workspaces-cleanup-cohort'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import type { LoadedCohortMigrationOperations } from './loaded-cohort-migrations'
@@ -263,31 +264,24 @@ export class LoadedStateParsingOperations {
     }
     const audience =
       chatUiLaunchTipAudience ?? this.cohorts.captureChatUiLaunchTipAudience(undefined)
+    const cohorts = this.cohorts
+    const telemetry = cohorts.migrateTelemetry(
+      current,
+      fileExistedOnLoad,
+      assignOnboardingAgentSurfaceCohort
+    )
+    const resume = cohorts.keepResumeOnRestartOffForExistingProfiles(telemetry, parsed)
+    const cards = cohorts.seedWorktreeCardStyle(resume, rawSavedProfile)
+    const rail = cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(cards, rawSavedProfile)
+    const mobile = cohorts.keepMobileButtonForExistingProfiles(rail, rawSavedProfile)
+    const cleanup = keepBotWorkspacesCleanupOffForExistingProfiles(
+      mobile,
+      rawSavedProfile,
+      this.runtime
+    )
+    const deletion = cohorts.seedDeleteOrcaChatsWithWorkspace(cleanup, rawSavedProfile)
     const migrated = {
-      ...this.cohorts.carryChatUiChoices(
-        this.cohorts.seedDeleteOrcaChatsWithWorkspace(
-          this.cohorts.keepMobileButtonForExistingProfiles(
-            this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
-              this.cohorts.seedWorktreeCardStyle(
-                this.cohorts.keepResumeOnRestartOffForExistingProfiles(
-                  this.cohorts.migrateTelemetry(
-                    current,
-                    fileExistedOnLoad,
-                    assignOnboardingAgentSurfaceCohort
-                  ),
-                  parsed
-                ),
-                rawSavedProfile
-              ),
-              rawSavedProfile
-            ),
-            rawSavedProfile
-          ),
-          rawSavedProfile
-        ),
-        parsed,
-        audience
-      ),
+      ...cohorts.carryChatUiChoices(deletion, parsed, audience),
       chatUiLaunchTipAudience: audience
     }
 

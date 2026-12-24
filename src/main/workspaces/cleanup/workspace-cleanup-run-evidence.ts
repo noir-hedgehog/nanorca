@@ -1,6 +1,5 @@
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { worktreeIdentityKey } from '../../../shared/worktree/id'
 import {
   applyWorkspaceCleanupRepoOverride,
   buildFolderMembership,
@@ -46,13 +45,13 @@ import {
 import type { WorkspaceCleanupGitEvidencePass } from '../../ipc/workspace-cleanup/workspace-cleanup-git-evidence-reuse'
 import {
   cleanupInputWithoutGit,
-  dirtyEditorWorktreeIds,
   findBotCleanupPRBackfillIds,
   isOwnedCleanupSummary,
   listWorkspaceCleanupOwnedRepos,
   needsCleanupGitEvidence,
   withCleanupHostBlockers
 } from './workspace-cleanup-host-evidence'
+import { readCleanupSessions } from './workspace-cleanup-session-evidence'
 import { workspaceCleanupPaneAgentStates } from './workspace-cleanup-terminal-activity'
 
 export { listWorkspaceCleanupOwnedRepos } from './workspace-cleanup-host-evidence'
@@ -265,7 +264,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
       preGit
     })
 
-    const dirtyEditors = dirtyEditorWorktreeIds(store, runtime)
+    const sessionOf = readCleanupSessions(store, runtime)
     const scanned = new Set(gitTargets)
     const reviewAt = args.reviewNow ? args.reviewNow() : now
     return summaries.map((summary, index) => {
@@ -278,11 +277,8 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         : scanned.has(summary.worktreeId)
           ? { ...cleanupInputWithoutGit(summary), blockers: ['git-status-error'] }
           : cleanupInputWithoutGit(summary)
-      const hostInput = withCleanupHostBlockers(
-        baseInput,
-        summary,
-        dirtyEditors.has(worktreeIdentityKey(summary.worktreeId))
-      )
+      const session = sessionOf(summary.worktreeId)
+      const hostInput = withCleanupHostBlockers(baseInput, summary, session)
       const folderSiblings = membership.siblingsOf(summary)
       const localFolderKey = membership.localFolderKeyOf(summary)
       const input = applyBotWorkspaceEvidence({
@@ -293,7 +289,8 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         now: reviewAt,
         hostInput,
         botCtx,
-        isSharedFolderMember: localFolderKey !== null || folderSiblings.length > 0
+        isSharedFolderMember: localFolderKey !== null || folderSiblings.length > 0,
+        hasSavedAgent: session.savedAgentTurnAt !== undefined
       })
       return {
         ref: {

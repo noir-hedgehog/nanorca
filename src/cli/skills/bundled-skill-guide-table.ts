@@ -7,6 +7,7 @@ export type BundledSkillGuideReference = {
 
 export type BundledSkillGuide = {
   name: string
+  optional?: boolean
   description: string
   markdown: string
   aliases: readonly string[]

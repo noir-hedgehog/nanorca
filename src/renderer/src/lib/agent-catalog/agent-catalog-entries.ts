@@ -36,6 +36,13 @@ export function buildAgentCatalogEntries(): AgentCatalogEntry[] {
             cmd: 'dsh-tui',
             searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness'],
             homepageUrl: 'https://deepseek-harness.github.io/deepseek-harness/'
+          },
+          {
+            id: 'antigravity',
+            label: translate('auto.lib.agent.catalog.691dd11789', 'Antigravity'),
+            cmd: 'agy',
+            searchAliases: ['agy'],
+            homepageUrl: 'https://antigravity.google/docs/getting-started?tab=cli'
           }
         ]
       : [...primaryAgentCatalogEntries(), ...secondaryAgentCatalogEntries()]

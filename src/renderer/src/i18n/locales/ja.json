@@ -2176,6 +2176,7 @@
         "secretCount_other": "{{count}} 個のシークレット",
         "none": "なし",
         "generalDesc": "表示名、アイコン、Jira プロジェクト、サイドバーの表示設定",
+        "generalSlimDesc": "表示名、アイコン、サイドバーの表示設定",
         "contextGroup": "プロジェクトコンテキスト",
         "contextGroupDesc": "ワークスペース、ボット、サンドボックスに提供するコード、シークレット、MCP サーバー、セットアップフック。",
         "membersDesc": "このプロジェクトに含まれる Git リポジトリと非 Git フォルダー",
@@ -2496,7 +2497,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "ファイルをもう一度添付してください。",
-        "attachmentOverLimit": "「{{fileName}}」はチャット添付の上限（{{maxMb}} MB）を超えています",
         "cliManagedOnServer": "CLI 登録は Web ブラウザーではなく Orca サーバー上で管理されます。"
       }
     },

@@ -57,6 +57,9 @@ export function createJiraConnectionActions(
 ): JiraConnectionActions {
   return {
     checkJiraConnection: async () => {
+      if (process.env.ORCA_SLIM_DESKTOP === '1') {
+        return
+      }
       const contextKey = getProviderRuntimeContextKey(get().settings)
       const statusReadGeneration = nextJiraStatusReadGeneration()
       const mutationGeneration = currentJiraMutationGeneration()

@@ -1,3 +1,4 @@
+import { supportsStatusBarItem } from '../../../../../shared/status-bar/status-bar-defaults'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type {
@@ -229,6 +230,9 @@ export function getVisibleUsageProvider(
   provider: ProviderRateLimits | null | undefined,
   settings: Partial<UsageProviderSettings> | null | undefined
 ): ProviderRateLimits | null {
+  if (!supportsStatusBarItem(providerId)) {
+    return null
+  }
   if (isProviderConfigured(provider)) {
     return provider
   }

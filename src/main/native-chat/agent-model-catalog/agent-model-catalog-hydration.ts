@@ -1,3 +1,4 @@
+import type { AgentModelCatalogPersistence } from './agent-model-catalog-persistence'
 import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import type { AgentModelCatalogFailures } from './agent-model-catalog-failures'
 import type { AgentModelCatalogEntry } from './agent-model-catalog-entry'
@@ -10,6 +11,9 @@ export function isPersistedAgentModelCatalogEntryFresh(
   ttlMs: number = AGENT_MODEL_CATALOG_PERSISTENCE_TTL_MS
 ): boolean {
   const { discovered } = entry
+  if (entry.agent === 'dsh' && discovered?.models.length === 1) {
+    return false
+  }
   if (!entry.inputStamp || !discovered || discovered.models.length === 0 || entry.unavailable) {
     return false
   }
@@ -89,4 +93,39 @@ export function withAgentModelCatalogVerification(
   return inputStamp === undefined || verifiedAt === undefined
     ? rest
     : { ...rest, inputStamp, verifiedAt }
+}
+
+// Never carry an older provider list across a configuration change.
+export function retainsDshListing(
+  previous: AgentModelCatalogEntry,
+  id: string,
+  stamp: string | null | undefined
+): boolean {
+  return (
+    previous.inputStamp !== undefined &&
+    previous.inputStamp === stamp &&
+    previous.models.length > 1 &&
+    previous.models.some((row) => row.id === id)
+  )
+}
+export function invalidateAgentModelCatalogVerification(
+  state: {
+    entries: Map<string, AgentModelCatalogEntry>
+    persistence: AgentModelCatalogPersistence | null
+  },
+  fingerprint: string
+): void {
+  const entry = state.entries.get(fingerprint)
+  if (entry?.inputStamp) {
+    const unverified = withAgentModelCatalogVerification(entry)
+    state.entries.set(fingerprint, unverified)
+    state.persistence?.save(() => [...state.entries.values()], [unverified])
+  }
+}
+
+export function agentModelCatalogLaunchAgents(
+  revisions: ReadonlyMap<string, number>,
+  entries: ReadonlyMap<string, AgentModelCatalogEntry>
+): Set<string> {
+  return new Set([...revisions.keys(), ...[...entries.values()].map((entry) => entry.agent)])
 }

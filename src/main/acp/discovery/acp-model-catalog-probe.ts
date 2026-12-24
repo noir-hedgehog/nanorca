@@ -43,7 +43,7 @@ import {
   type AcpModelCatalogSessionConnection,
   type AcpReadSessionModelsResult
 } from './acp-listing-session-models'
-import { AcpAgentExitedError } from '../transport/acp-errors'
+import { listWithRecovery } from './acp-listing-recovery'
 import { signedOutAsUnavailable } from './acp-listing-signed-out'
 import { cleanupAcpListingSession } from './acp-listing-session-discard'
 import { sealSharedToolProcessChild } from '../../runtime/agent-session/environment/structured-session-child-env'
@@ -248,17 +248,7 @@ export function createAcpModelCatalogProbe(
                 })
               }
             }
-            let result: Awaited<ReturnType<typeof listInSession>>
-            try {
-              result = await listInSession(launchedModel)
-            } catch (error) {
-              // OMP exits before ACP on a model it cannot start (a stale `:level` id); list without it.
-              if (launchedModel === undefined || !(error instanceof AcpAgentExitedError)) {
-                throw error
-              }
-              assertStructuredAgentResolutionCurrent(operation)
-              result = { ...(await listInSession(undefined)), attemptedModels: [launchedModel] }
-            }
+            const result = await listWithRecovery(spec.agent, launchedModel, listInSession, current)
             models = result.models
             attemptedModels = result.attemptedModels
             configured = result.configured
@@ -290,7 +280,12 @@ export function createAcpModelCatalogProbe(
           throw new Error(`${spec.agent} listed no models`)
         }
         spec.onAuthObserved?.(true, { antigravityChatAuth, env, envToDelete, authSnapshot })
-        return discoveryPolicy.acpModelCatalogProbeResult(models, attemptedModels, configured)
+        const result = discoveryPolicy.acpModelCatalogProbeResult(
+          models,
+          attemptedModels,
+          configured
+        )
+        return spec.agent === 'dsh' && models.length === 1 ? { ...result, complete: false } : result
       }
     }
   }

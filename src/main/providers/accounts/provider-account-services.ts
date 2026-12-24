@@ -58,12 +58,6 @@ export function createProviderAccountServices(
   )
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
-  if (process.env.ORCA_SLIM_DESKTOP === '1') {
-    startProviderUsage()
-    return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
-  }
-  const agentView = getClaudeAgentViewService()
-  void agentView.reconcile(store.getSettings())
   // Read without the being-saved guard: the change event fires once the new method is committed.
   rateLimits.followAntigravityChatBilling(() => {
     const method = AntigravityChatAuthConfigSchema.safeParse(
@@ -72,18 +66,7 @@ export function createProviderAccountServices(
     return method === 'gemini-api-key' || method === 'agent-platform' ? method : undefined
   }, onAntigravityChatAuthChanged)
   setAntigravityAccountSwitchingEnabled(accountSwitchingEnabled)
-  // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
-  claudeAccounts.onSelectionApplied((committed) => {
-    void import('../../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
-      .then(({ releaseIdleChatsOnOtherAccount }) =>
-        releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'claude', committed)
-      )
-      .catch((error: unknown) => {
-        console.warn('[accounts] Failed to release idle chats after Claude account switch:', error)
-      })
-  })
-  // agy's saved accounts swap its one login, which a chat's running agy keeps: same as above, and
-  // a chat still running a turn on the previous account says so.
+  // A busy agy process keeps its original login until its turn ends.
   AGY_HOST_SELECTION.onChanged((committed) => {
     void import('../../native-chat/agent-session-wire/host/structured-agent-session-saved-account-switch')
       .then(({ moveChatsToSelectedAccount }) =>
@@ -110,12 +93,40 @@ export function createProviderAccountServices(
         console.warn('[accounts] Failed to note unmoved chat after account switch:', error)
       })
   })
+  rateLimits.setAntigravityFetchTarget(resolveLocalAccountUsageTarget(store.getSettings()))
+  rateLimits.setAntigravityAccountUsageRecorder(createAntigravityAccountUsageRecorder())
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    store.onSettingsChanged((updates, settings) => {
+      if ('disabledTuiAgents' in updates) {
+        rateLimits.reconcileProviderUsage()
+      }
+      if (
+        'localAccountRuntime' in updates ||
+        'localAccountWslDistro' in updates ||
+        'localWindowsRuntimeDefault' in updates
+      ) {
+        rateLimits.setAntigravityFetchTarget(resolveLocalAccountUsageTarget(settings))
+      }
+    })
+    startProviderUsage()
+    return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
+  }
+  const agentView = getClaudeAgentViewService()
+  void agentView.reconcile(store.getSettings())
+  // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
+  claudeAccounts.onSelectionApplied((committed) => {
+    void import('../../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
+      .then(({ releaseIdleChatsOnOtherAccount }) =>
+        releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), 'claude', committed)
+      )
+      .catch((error: unknown) => {
+        console.warn('[accounts] Failed to release idle chats after Claude account switch:', error)
+      })
+  })
   // Read credentials where Kimi’s CLI refreshes its token, including WSL (#12370).
   rateLimits.setKimiHomeResolver(() =>
     resolveKimiHome(resolveLocalAccountUsageTarget(store.getSettings()))
   )
-  rateLimits.setAntigravityFetchTarget(resolveLocalAccountUsageTarget(store.getSettings()))
-  rateLimits.setAntigravityAccountUsageRecorder(createAntigravityAccountUsageRecorder())
   rateLimits.setClaudeFetchTarget(getInitialClaudeRateLimitTarget(store.getSettings()))
   const syncAccountRuntimeTargets = createAccountRuntimeTargetSettingsSync(
     rateLimits,

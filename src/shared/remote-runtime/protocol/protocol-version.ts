@@ -114,7 +114,7 @@ export const RUNTIME_CAPABILITIES =
   process.env.ORCA_SLIM_SERVER === '1'
     ? ALL_RUNTIME_CAPABILITIES.filter(
         (capability) =>
-          !/^(?:browser|speech|computer|emulator|mobileWeb)\.|(?:^|[.-])(?:claude|pi-dialogs|copilot|antigravity|opencode)(?:[.-]|$)/i.test(
+          !/^(?:browser|speech|computer|emulator|mobileWeb)\.|(?:^|[.-])(?:claude|pi-dialogs|copilot|opencode)(?:[.-]|$)/i.test(
             capability
           )
       )

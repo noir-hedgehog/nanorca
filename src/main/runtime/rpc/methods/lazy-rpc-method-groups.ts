@@ -101,18 +101,13 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
         await Promise.all([
           import('./accounts/accounts'),
-          process.env.ORCA_SLIM_SERVER === '1'
-            ? { ANTIGRAVITY_ACCOUNT_METHODS: [] }
-            : import('./accounts/antigravity-accounts'),
+          import('./accounts/antigravity-accounts'),
           import('./accounts/usage-credentials')
         ])
       return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
     },
     {
-      streamingNames:
-        process.env.ORCA_SLIM_SERVER === '1'
-          ? ['accounts.subscribe']
-          : ACCOUNT_STREAMING_METHOD_NAMES
+      streamingNames: ACCOUNT_STREAMING_METHOD_NAMES
     }
   ),
   group(['orcaAccount.'], async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS, {

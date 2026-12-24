@@ -200,6 +200,7 @@ export function buildBotPreamble(input: {
   if (process.env.ORCA_SLIM_SERVER === '1') {
     return [
       botNameLine(input.name),
+      botRulesBlock(input.agent),
       input.soul?.trim() ? `## SOUL.md\n\n${input.soul}` : '',
       input.memory?.trim() ? `## MEMORY.md\n\n${quotedBotMemory(input.memory)}` : ''
     ]
@@ -223,6 +224,16 @@ const botRulesByKey = new Map<`${BotAgent}:${0 | 1}`, BotRulesSections>()
 
 /** Share the build-owned text across sessions on the same provider and sharing mode. */
 export function botRulesSections(agent: BotAgent): BotRulesSections {
+  if (process.env.ORCA_SLIM_DESKTOP === '1') {
+    const tools = `Orca CLI: ${BOT_ORCA_CLI}. See skills get orchestration for worker commands.`
+    const rules = [
+      'Keep this chat available. Answer questions, plan, decide scope and handle small changes here. A task or item does not require delegation.',
+      'Only delegate when requested or authorized. For independent background work, send a short --spec with the goal, allowed scope, essential references and acceptance checks. Omit chat history, unrelated tasks, personal notes and secrets. Ask for missing details here.',
+      'Track requested to-dos, ongoing background work or pending decisions once per deliverable. Reuse the item in this chat or use bot item add --title "..." --done-means "...". Skip routine chat. Link a worker with --item <n>. Use bot item set <n> --ask "..." for a decision, bot item done <n> only after verification.',
+      'After confirmed dispatch, acknowledge and yield while the worker runs. Keep unrelated conversation here. Send only relevant changes to the matching live dispatch. Report blockers and verified outcomes here.'
+    ].join('\n')
+    return { tools, rules, block: `${tools}\n${rules}` }
+  }
   return process.env.ORCA_SLIM_SERVER === '1'
     ? { tools: '', rules: '', block: '' }
     : fullBotRulesSections(agent)

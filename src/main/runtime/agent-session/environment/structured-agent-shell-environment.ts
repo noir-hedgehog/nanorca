@@ -255,8 +255,13 @@ export function createStructuredAgentEnvironmentResolvers(
                 agent,
                 structuredAgentEnvironmentIdentity(
                   Object.fromEntries(
-                    Object.entries(effective).filter(([key]) =>
-                      process.platform === 'win32' ? key.toUpperCase() !== 'PATH' : key !== 'PATH'
+                    Object.entries(effective).filter(
+                      ([key]) =>
+                        (process.platform === 'win32'
+                          ? key.toUpperCase() !== 'PATH'
+                          : key !== 'PATH') &&
+                        // Shell bookkeeping can change on each login capture.
+                        (agent !== 'dsh' || !['_', 'SHLVL', 'OLDPWD'].includes(key))
                     )
                   )
                 )

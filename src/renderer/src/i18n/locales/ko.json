@@ -2176,6 +2176,7 @@
         "secretCount_other": "시크릿 {{count}}개",
         "none": "없음",
         "generalDesc": "표시 이름, 아이콘, Jira 프로젝트 및 사이드바 표시 여부",
+        "generalSlimDesc": "표시 이름, 아이콘 및 사이드바 표시 여부",
         "contextGroup": "프로젝트 컨텍스트",
         "contextGroupDesc": "워크스페이스, 봇, 샌드박스에 제공되는 코드, 시크릿, MCP 서버 및 설정 훅입니다.",
         "membersDesc": "이 프로젝트에 포함된 Git 저장소 및 비-Git 폴더",
@@ -2496,7 +2497,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "파일을 다시 첨부하세요.",
-        "attachmentOverLimit": "'{{fileName}}' 파일이 채팅 첨부 용량 한도인 {{maxMb}} MB를 초과합니다",
         "cliManagedOnServer": "CLI 등록은 웹 브라우저가 아니라 Orca 서버에서 관리됩니다."
       }
     },

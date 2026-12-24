@@ -15,6 +15,8 @@ export function safeMenuAction(action: () => void): () => void {
 }
 
 export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null): TrayMenuItem[] {
+  const slim = process.env.ORCA_SLIM_DESKTOP === '1'
+  const openLabel = translateMain('tray.openOrca', 'Open Orca')
   return [
     ...(devLabel
       ? ([
@@ -25,7 +27,7 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       : []),
     {
       id: 'open',
-      label: translateMain('tray.openOrca', 'Open Orca'),
+      label: slim ? openLabel.replace('Orca', 'Orca Slim') : openLabel,
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },
@@ -37,11 +39,15 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
             label: translateMain('menu.settings', 'Settings'),
             click: safeMenuAction(() => opts.onOpenSettings())
           },
-          {
-            id: 'updates',
-            label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-            click: safeMenuAction(() => opts.onCheckForUpdates())
-          },
+          ...(slim
+            ? []
+            : ([
+                {
+                  id: 'updates',
+                  label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
+                  click: safeMenuAction(() => opts.onCheckForUpdates())
+                }
+              ] satisfies TrayMenuItem[])),
           { type: 'separator' }
         ] satisfies TrayMenuItem[])
       : []),

@@ -1,10 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { MAX_FILE_RANGE_READ_BYTES } from '../../file-content/file-range-read'
-import {
-  AGENT_SESSION_ATTACHMENT_CHUNK_BASE64_CHARS,
-  AGENT_SESSION_ATTACHMENT_MAX_BYTES
-} from '../../agent-session/agent-session-attachments'
+import { AGENT_SESSION_ATTACHMENT_CHUNK_BASE64_CHARS } from '../../agent-session/agent-session-attachments'
 import { isValidBase64 } from '../clipboard/clipboard-params'
 import { Identifier, SessionId } from './structured-agent-session-identifiers'
 
@@ -12,11 +9,7 @@ const UploadId = lazyZodSchema(() => Identifier('Invalid upload id', 128))
 
 const attachmentUploadFile = () => ({
   name: z.string().min(1).max(1024),
-  byteLength: z
-    .number()
-    .int()
-    .nonnegative()
-    .max(AGENT_SESSION_ATTACHMENT_MAX_BYTES, 'Attachment is too large')
+  byteLength: z.number().int().nonnegative()
 })
 
 export const AttachmentUploadStartParams = lazyZodSchema(() =>

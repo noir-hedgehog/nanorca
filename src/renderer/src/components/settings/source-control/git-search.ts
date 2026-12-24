@@ -16,20 +16,27 @@ export const getGitPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.git.search.769ddd7f81', 'custom')
     ]
   },
-  {
-    title: translate('auto.components.settings.git.search.f760fc929e', 'Jira key casing'),
-    description: translate(
-      'auto.components.settings.git.search.jiraIssueKeyCasingDescription',
-      'Casing of the Jira issue key in the workspace and branch names Orca suggests for new Jira-linked workspaces, such as PROJ-123-fix-login instead of proj-123-fix-login. Existing workspaces and names you type are never changed.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.git.search.jira', 'jira'),
-      ...translateSearchKeyword('auto.components.settings.git.search.issueKey', 'issue key'),
-      ...translateSearchKeyword('auto.components.settings.git.search.f83c8937c4', 'branch naming'),
-      ...translateSearchKeyword('auto.components.settings.git.search.uppercase', 'uppercase'),
-      ...translateSearchKeyword('auto.components.settings.git.search.lowercase', 'lowercase')
-    ]
-  },
+  ...(process.env.ORCA_SLIM_DESKTOP === '1'
+    ? []
+    : [
+        {
+          title: translate('auto.components.settings.git.search.f760fc929e', 'Jira key casing'),
+          description: translate(
+            'auto.components.settings.git.search.jiraIssueKeyCasingDescription',
+            'Casing of the Jira issue key in the workspace and branch names Orca suggests for new Jira-linked workspaces, such as PROJ-123-fix-login instead of proj-123-fix-login. Existing workspaces and names you type are never changed.'
+          ),
+          keywords: [
+            ...translateSearchKeyword('auto.components.settings.git.search.jira', 'jira'),
+            ...translateSearchKeyword('auto.components.settings.git.search.issueKey', 'issue key'),
+            ...translateSearchKeyword(
+              'auto.components.settings.git.search.f83c8937c4',
+              'branch naming'
+            ),
+            ...translateSearchKeyword('auto.components.settings.git.search.uppercase', 'uppercase'),
+            ...translateSearchKeyword('auto.components.settings.git.search.lowercase', 'lowercase')
+          ]
+        }
+      ]),
   {
     title: translate(
       'auto.components.settings.git.search.410e821889',

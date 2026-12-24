@@ -3159,6 +3159,7 @@
         "secretCount_other": "{{count}} gizli bilgi",
         "none": "Yok",
         "generalDesc": "Görünen ad, simge, Jira projesi ve kenar çubuğu görünürlüğü",
+        "generalSlimDesc": "Görünen ad, simge ve kenar çubuğu görünürlüğü",
         "contextGroup": "Proje bağlamı",
         "contextGroupDesc": "Çalışma alanlarına, botlara ve yalıtılmış ortamlara sağlanan kod, gizli bilgiler, MCP sunucuları ve kurulum kancaları.",
         "membersDesc": "Bu projeye dahil edilen Git repository'leri ve Git dışı klasörler",
@@ -3479,7 +3480,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "Dosyayı yeniden ekleyin.",
-        "attachmentOverLimit": "'{{fileName}}' dosyası {{maxMb}} MB sohbet eki sınırını aşıyor",
         "cliManagedOnServer": "CLI kaydı web tarayıcısında değil, Orca sunucusunda yönetilir."
       }
     },

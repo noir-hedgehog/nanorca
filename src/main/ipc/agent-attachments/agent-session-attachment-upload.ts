@@ -1,11 +1,9 @@
 // Main pumps client-local attachment bytes into the paired server store; the renderer receives only server paths.
 
 import { randomUUID } from 'node:crypto'
-import { basename } from 'node:path'
-import { lstat } from '../../filesystem/asar-transparent-fs'
+import type { StagedRuntimeUploadFileIdentity } from '../../../shared/file-import/runtime-upload-staging-contract'
 import {
   AGENT_SESSION_ATTACHMENT_CHUNK_BYTES,
-  AGENT_SESSION_ATTACHMENT_MAX_BYTES,
   agentSessionAttachmentUploadDestination,
   agentSessionPastedImageName,
   base64DecodedByteLength,
@@ -32,7 +30,6 @@ import {
 } from '../runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { stageOneSourceForRuntimeUpload } from '../filesystem/imports/filesystem-runtime-upload-staging'
 import { streamExternalFileSlices } from '../runtime-transfers/runtime-upload-file-stream'
-import { formatByteCeiling } from '../runtime-transfers/runtime-import-limits'
 import {
   ATTACHMENT_STREAM_FRAME_BYTES,
   ATTACHMENT_STREAM_WINDOW_FRAMES
@@ -47,13 +44,6 @@ const STREAM_FRAMES = {
   byteLength: ATTACHMENT_STREAM_FRAME_BYTES,
   window: ATTACHMENT_STREAM_WINDOW_FRAMES
 }
-
-// The stager reports a path it cannot read with its own reason.
-const isDirectory = (path: string): Promise<boolean> =>
-  lstat(path).then(
-    (s) => s.isDirectory(),
-    () => false
-  )
 
 type UploadContext = AgentSessionAttachmentUploadTarget & {
   userDataPath: string
@@ -186,6 +176,33 @@ async function uploadAttachment(
   }
 }
 
+export function uploadAttachmentFileWith(
+  call: AgentSessionAttachmentCall,
+  sessionId: string,
+  sourcePath: string,
+  name: string,
+  expected: StagedRuntimeUploadFileIdentity,
+  options?: AttachmentUploadOptions
+): Promise<AgentSessionAttachmentUploadCommitResult> {
+  return uploadAttachment(
+    call,
+    sessionId,
+    { name, byteLength: expected.byteLength },
+    (writeSlice, signal, streamed) =>
+      streamExternalFileSlices({
+        sourceRootPath: sourcePath,
+        entryRelativePath: '',
+        expected,
+        signal,
+        frames: streamed ? STREAM_FRAMES : undefined,
+        maxFileBytes: expected.byteLength,
+        limitLabel: 'declared attachment length',
+        writeSlice
+      }),
+    options
+  )
+}
+
 /** A buffer into a chat's store on the host `call` reaches, in the chunks a paste uses. */
 export function uploadBufferWith(
   call: AgentSessionAttachmentCall,
@@ -259,11 +276,8 @@ export async function uploadExternalPathsToAgentSessionAttachments(
     AGENT_SESSION_ATTACHMENT_UPLOAD_FILE_CONCURRENCY,
     async (sourcePath, sourceIndex): Promise<() => void> => {
       context.signal?.throwIfAborted()
-      // Reject folders before staging walks and opens their contents.
-      if (await isDirectory(sourcePath)) {
-        return () => result.skipped.push({ sourcePath, reason: 'unsupported', sourceIndex })
-      }
       const staged = await stageOneSourceForRuntimeUpload(sourcePath, 0, {
+        chatAttachment: true,
         nameExtensionlessImages: true
       })
       if (staged.status === 'skipped') {
@@ -275,26 +289,13 @@ export async function uploadExternalPathsToAgentSessionAttachments(
       if (staged.kind !== 'file' || entry?.kind !== 'file') {
         return () => result.skipped.push({ sourcePath, reason: 'unsupported', sourceIndex })
       }
-      if (entry.byteLength > AGENT_SESSION_ATTACHMENT_MAX_BYTES) {
-        const reason = `'${basename(sourcePath)}' is ${formatByteCeiling(entry.byteLength)}, over the ${formatByteCeiling(AGENT_SESSION_ATTACHMENT_MAX_BYTES)} chat attachment limit`
-        return () => result.failed.push({ sourcePath, reason, sourceIndex })
-      }
       try {
-        const stored = await uploadAttachment(
+        const stored = await uploadAttachmentFileWith(
           environmentCall(context),
           context.sessionId,
-          { name: staged.name, byteLength: entry.byteLength },
-          (writeSlice, signal, streamed) =>
-            streamExternalFileSlices({
-              sourceRootPath: sourcePath,
-              entryRelativePath: '',
-              expected: entry,
-              signal,
-              frames: streamed ? STREAM_FRAMES : undefined,
-              maxFileBytes: AGENT_SESSION_ATTACHMENT_MAX_BYTES,
-              limitLabel: 'chat attachment limit',
-              writeSlice
-            }),
+          sourcePath,
+          staged.name,
+          entry,
           {
             signal: context.signal,
             pipelinedChunks: context.pipelinedChunks === true,

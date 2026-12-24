@@ -239,7 +239,9 @@ function BotItemGroup({
   const t = useTranslate()
   const items = groups[id]
   const fold = useBotPanelFold(owner.foldKey, foldId(id))
-  const foldedByDefault = BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id)
+  const foldedByDefault =
+    !(process.env.ORCA_SLIM_DESKTOP === '1' && id === 'planned') &&
+    BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id)
   const open = foldedByDefault ? !fold.open : fold.open
   const setOpen = (next: boolean): void => fold.onOpenChange(foldedByDefault ? !next : next)
   // Back's row, taken as the list mounts: past the five shown rows, the group shows down to it.

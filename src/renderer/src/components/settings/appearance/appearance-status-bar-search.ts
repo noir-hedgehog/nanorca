@@ -1,3 +1,4 @@
+import { supportsStatusBarItem } from '../../../../../shared/status-bar/status-bar-defaults'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
@@ -12,7 +13,7 @@ import { getMuseStatusBarToggleSearchEntry } from './appearance-status-bar-muse-
 import { getDeepSeekStatusBarToggleSearchEntry } from './appearance-status-bar-deepseek-toggle-search'
 import { getGitBlameStatusBarToggleSearchEntry } from './appearance-status-bar-git-blame-toggle-search'
 
-export const getStatusBarToggles = createLocalizedCatalog(
+const getAllStatusBarToggles = createLocalizedCatalog(
   (): readonly {
     id: StatusBarItem
     title: string
@@ -276,4 +277,8 @@ export const getStatusBarToggles = createLocalizedCatalog(
     },
     getGitBlameStatusBarToggleSearchEntry()
   ]
+)
+
+export const getStatusBarToggles = createLocalizedCatalog(() =>
+  getAllStatusBarToggles().filter(({ id }) => supportsStatusBarItem(id))
 )

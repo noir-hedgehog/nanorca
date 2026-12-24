@@ -125,14 +125,34 @@ export function createAgentModelCatalogService(
       const waits = !params.savedOnly && params.waitForListing
       const deadline = params.deadline ?? Date.now() + AGENT_MODEL_CATALOG_PICKER_WAIT_MS
       if (waits) {
-        const operation = params.operation ?? captureRead({ ...params, deadline })
-        await waitForAgentModelCatalogRead({
-          params,
-          reader: { deadline, signal: operation.signal },
-          store: deps.store,
-          refresh: () => lookup.request(params, operation),
-          binding: () => bindings.get(requestKey(params))
-        })
+        const identity = params.agent === 'dsh' ? requestKey(params) : undefined
+        let operation = params.operation ?? captureRead({ ...params, deadline })
+        // A launch refresh retires stale results. Keep the open DSH picker
+        // waiting on fresh account resolution within its original budget.
+        for (let attempt = 0; ; attempt++) {
+          const before = operation.retirement
+          await waitForAgentModelCatalogRead({
+            params,
+            reader: { deadline, signal: operation.signal },
+            store: deps.store,
+            refresh: () => lookup.request(params, operation),
+            binding: () => bindings.get(requestKey(params))
+          })
+          if (
+            params.agent !== 'dsh' ||
+            attempt >= 1 ||
+            Date.now() >= deadline ||
+            operation.signal.aborted ||
+            lifetime.signal.aborted ||
+            requestKey(params) !== identity ||
+            before === deps.store.retirementRevision(params.agent)
+          ) {
+            break
+          }
+          params = { ...params, operation: undefined }
+          const renewed = captureRead({ ...params, deadline })
+          operation = { ...renewed, signal: AbortSignal.any([operation.signal, renewed.signal]) }
+        }
       }
       const expired = waits && Date.now() >= deadline
       // Expiry ends the wait, but a still-current scope can describe the listing left behind.

@@ -256,19 +256,21 @@ export function IntegrationsStep(): React.JSX.Element {
 
       <div className="space-y-3">
         <GitHubRow />
-        <div className="mt-4 rounded-xl border border-border bg-muted/10 px-5 py-4">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-[14px] font-medium text-foreground/70">
-              {t('auto.components.onboarding.IntegrationsStep.3a3e360289', 'More task sources')}
-            </span>
-            <span className="text-[13px] leading-relaxed text-muted-foreground">
-              {t(
-                'auto.components.onboarding.IntegrationsStep.277f30eb34',
-                'Linear, GitLab, Bitbucket, Azure DevOps, Gitea, and Jira live in Settings > Integrations.'
-              )}
-            </span>
+        {process.env.ORCA_SLIM_DESKTOP !== '1' && (
+          <div className="mt-4 rounded-xl border border-border bg-muted/10 px-5 py-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-[14px] font-medium text-foreground/70">
+                {t('auto.components.onboarding.IntegrationsStep.3a3e360289', 'More task sources')}
+              </span>
+              <span className="text-[13px] leading-relaxed text-muted-foreground">
+                {t(
+                  'auto.components.onboarding.IntegrationsStep.277f30eb34',
+                  'Linear, GitLab, Bitbucket, Azure DevOps, Gitea, and Jira live in Settings > Integrations.'
+                )}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

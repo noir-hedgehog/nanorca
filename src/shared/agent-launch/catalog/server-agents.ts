@@ -1,5 +1,5 @@
 import type { TuiAgentConfigSource } from './tui-agent-config-types'
-export const SERVER_AGENTS = ['codex', 'cursor', 'dsh'] as const
+export const SERVER_AGENTS = ['codex', 'cursor', 'dsh', 'antigravity'] as const
 
 export function isServerAgent(value: unknown): value is (typeof SERVER_AGENTS)[number] {
   return SERVER_AGENTS.some((agent) => agent === value)
@@ -38,5 +38,17 @@ export const serverConfig = {
     // until its session is ready (1-24 s).
     submitRetryDelayMs: 1000,
     submitRetryBudgetMs: 30_000
+  },
+  antigravity: {
+    detectCmd: 'agy',
+    promptInjectionMode: 'flag-prompt-interactive',
+    // Antigravity trust is exact-path, so every child workspace can show a menu that consumes paste; pre-write trust (agent-trust-presets.ts).
+    preflightTrust: 'antigravity',
+    // The shell's own 2004h armed the quiet window, so a slow agy start got the paste in cooked mode (#18088).
+    draftPasteReadySignal: 'antigravity-composer-prompt',
+    draftPasteReadyTimeoutMs: 20_000,
+    // agy 1.2.x expands collapsed multiline pastes over seconds; byte ingest finishing does not prove submit readiness.
+    submitLineSettleMsPerLine: 45,
+    suppressOscColorQueryReplies: true
   }
 } satisfies Record<(typeof SERVER_AGENTS)[number], TuiAgentConfigSource>

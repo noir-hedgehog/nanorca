@@ -36,7 +36,7 @@ export function stagedRuntimeUploadByteLength(source: StagedExternalImportSource
 export async function stageOneSourceForRuntimeUpload(
   sourcePath: string,
   totalBytesBefore = 0,
-  options: { nameExtensionlessImages?: boolean } = {}
+  options: { nameExtensionlessImages?: boolean; chatAttachment?: boolean } = {}
 ): Promise<StagedExternalImportSource> {
   const resolvedSource = resolve(sourcePath)
 
@@ -48,6 +48,9 @@ export async function stageOneSourceForRuntimeUpload(
   const sourceName = basename(resolvedSource)
   try {
     if (sourceStat.isDirectory()) {
+      if (options.chatAttachment) {
+        return { sourcePath, status: 'skipped', reason: 'unsupported' }
+      }
       return {
         sourcePath,
         status: 'staged',
@@ -57,6 +60,7 @@ export async function stageOneSourceForRuntimeUpload(
       }
     }
     const staged = await stageFileEntry(resolvedSource, '', {
+      chatAttachment: options.chatAttachment,
       totalBytesBefore,
       detectImageExtension: options.nameExtensionlessImages === true && extname(sourceName) === ''
     })
@@ -136,7 +140,12 @@ async function stageDirectoryEntries(
 async function stageFileEntry(
   filePath: string,
   relativePath: string,
-  options: { rootRealPath?: string; totalBytesBefore: number; detectImageExtension?: boolean }
+  options: {
+    rootRealPath?: string
+    totalBytesBefore: number
+    detectImageExtension?: boolean
+    chatAttachment?: boolean
+  }
 ): Promise<{ entry: StagedExternalImportEntry; byteLength: number; imageExtension?: string }> {
   const statResult = await lstat(filePath)
   const displayPath = normalizeRelativeUploadPath(relativePath)
@@ -151,7 +160,13 @@ async function stageFileEntry(
   if (options.rootRealPath) {
     await assertRealPathInsideRoot(options.rootRealPath, filePath, displayName)
   }
-  assertRemoteUploadBudget(displayName, statResult.size, options.totalBytesBefore + statResult.size)
+  if (!options.chatAttachment) {
+    assertRemoteUploadBudget(
+      displayName,
+      statResult.size,
+      options.totalBytesBefore + statResult.size
+    )
+  }
   const fileHandle = await open(filePath, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
   try {
     const openedStat = await fileHandle.stat()
@@ -165,11 +180,6 @@ async function stageFileEntry(
     ) {
       throw new Error(`File changed during upload staging: '${displayName}'`)
     }
-    assertRemoteUploadBudget(
-      displayName,
-      openedStat.size,
-      options.totalBytesBefore + openedStat.size
-    )
     // Record identity for upload-time checks; size alone cannot detect same-size replacements.
     return {
       entry: {

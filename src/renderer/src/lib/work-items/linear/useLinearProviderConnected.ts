@@ -6,6 +6,7 @@ export function useLinearProviderConnected(): boolean {
   // Cmd+J retains this hook globally; select only visibility so unrelated metadata cannot rerender the palette.
   return useAppStore(
     (state) =>
+      process.env.ORCA_SLIM_DESKTOP !== '1' &&
       state.linearStatusContextKey === getProviderRuntimeContextKey(state.settings) &&
       state.linearStatus.connected
   )

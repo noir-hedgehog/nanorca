@@ -81,7 +81,7 @@ export function withBotRulesUpdate(
     text: [
       ...(send
         ? [
-            process.env.ORCA_SLIM_SERVER === '1'
+            process.env.ORCA_SLIM_SERVER === '1' && !rules.block
               ? botNameLine(rules.name)
               : `${COPY}\n\n${rulesText(rules)}`
           ]

@@ -78,7 +78,8 @@ function requestedAgents(
 
 function resolveSelectedSkillNames(
   flags: Map<string, string | boolean>,
-  guides: BundledSkillGuide[]
+  guides: BundledSkillGuide[],
+  verb: SkillMutationVerb
 ): string[] {
   const requestedSkills = getPresentNonBlankRepeatedStringFlag(flags, 'skill')
   const selectAll = flags.get('all') === true
@@ -86,7 +87,7 @@ function resolveSelectedSkillNames(
     throw new RuntimeClientError('invalid_argument', 'Use either --all or --skill, not both.')
   }
   if (selectAll) {
-    return guides.map((guide) => guide.name)
+    return guides.filter((guide) => verb === 'update' || !guide.optional).map((guide) => guide.name)
   }
   const guideByTopic = new Map<string, BundledSkillGuide>(
     guides.flatMap((guide) => [guide.name, ...guide.aliases].map((name) => [name, guide]))
@@ -145,7 +146,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
   return async ({ flags, json }) => {
     rejectNonlocalSkillMutationFlags(flags, verb)
     const guides = await loadCanonicalGuides()
-    const skillNames = resolveSelectedSkillNames(flags, guides)
+    const skillNames = resolveSelectedSkillNames(flags, guides, verb)
     if (skillNames.length === 0) {
       const names = guides.map((guide) => guide.name)
       writeStdoutLine(

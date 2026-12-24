@@ -76,7 +76,7 @@ export const MCP_FILE_AGENTS = ['grok', 'cursor', 'droid', 'antigravity'] as con
 export type McpFileAgent = (typeof MCP_FILE_AGENTS)[number]
 // Keep the ledger schema stable when a server stops syncing a CLI's files.
 export const MCP_FILE_SYNC_AGENTS: readonly McpFileAgent[] =
-  process.env.ORCA_SLIM_SERVER === '1' ? ['cursor'] : MCP_FILE_AGENTS
+  process.env.ORCA_SLIM_SERVER === '1' ? ['cursor', 'antigravity'] : MCP_FILE_AGENTS
 /** Per agent, whether the user let Orca keep its servers in that agent's file. */
 export type McpAgentFiles = Record<McpFileAgent, boolean>
 

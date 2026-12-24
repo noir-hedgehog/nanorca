@@ -1,11 +1,14 @@
 export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira'
 
-export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
+// Historical source links still decode even when their provider is absent from the desktop.
+const KNOWN_TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
+export const TASK_PROVIDERS: readonly TaskProvider[] =
+  process.env.ORCA_SLIM_DESKTOP === '1' ? ['github', 'gitlab'] : KNOWN_TASK_PROVIDERS
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
 export function isTaskProvider(value: unknown): value is TaskProvider {
-  return TASK_PROVIDER_SET.has(value as TaskProvider)
+  return KNOWN_TASK_PROVIDERS.includes(value as TaskProvider)
 }
 
 export function normalizeTaskProviderSettings(value: {
@@ -13,9 +16,10 @@ export function normalizeTaskProviderSettings(value: {
   defaultTaskSource: unknown
 }): { visibleTaskProviders: TaskProvider[]; defaultTaskSource: TaskProvider } {
   const visibleTaskProviders = normalizeVisibleTaskProviders(value.visibleTaskProviders)
-  const defaultTaskSource = isTaskProvider(value.defaultTaskSource)
-    ? value.defaultTaskSource
-    : resolveVisibleTaskProvider('github', visibleTaskProviders)
+  const defaultTaskSource =
+    isTaskProvider(value.defaultTaskSource) && TASK_PROVIDER_SET.has(value.defaultTaskSource)
+      ? value.defaultTaskSource
+      : resolveVisibleTaskProvider('github', visibleTaskProviders)
 
   if (visibleTaskProviders.includes(defaultTaskSource)) {
     return { visibleTaskProviders, defaultTaskSource }
@@ -90,6 +94,9 @@ function isTaskProviderAvailable(
   provider: TaskProvider,
   availability: TaskProviderAvailability
 ): boolean {
+  if (!TASK_PROVIDER_SET.has(provider)) {
+    return false
+  }
   if (provider === 'github') {
     return true
   }

@@ -2176,6 +2176,7 @@
         "secretCount_other": "{{count}} 个密钥",
         "none": "无",
         "generalDesc": "显示名称、图标、Jira 项目与侧边栏可见性",
+        "generalSlimDesc": "显示名称、图标与侧边栏可见性",
         "contextGroup": "项目上下文",
         "contextGroupDesc": "提供给工作区、bots 与沙箱的代码、密钥、MCP 服务器和初始化钩子。",
         "membersDesc": "本项目包含的 Git 仓库与非 Git 文件夹",
@@ -2496,7 +2497,6 @@
       },
       "preloadApi": {
         "attachFileAgain": "请重新附加该文件。",
-        "attachmentOverLimit": "“{{fileName}}”超过了 {{maxMb}} MB 的聊天附件上限",
         "cliManagedOnServer": "CLI 注册由 Orca 服务器管理，而非在网页浏览器中进行。"
       }
     },
@@ -30230,6 +30230,34 @@
     "openDiff": "打开差异"
   },
   "bots": {
+    "pins": {
+      "pinFile": "固定文件到主页",
+      "unpinFile": "取消固定文件",
+      "pinMessage": "固定消息到主页",
+      "unpinMessage": "取消固定消息",
+      "storageError": "无法在本机保存固定内容。",
+      "unpin": "取消固定",
+      "pin": "固定到主页",
+      "message": "消息",
+      "removed": "已取消固定",
+      "added": "已固定到主页",
+      "add": "添加固定",
+      "pickError": "无法选择文件。",
+      "example": "https://example.org",
+      "url": "链接地址",
+      "invalid": "请输入不含登录信息的 HTTP 或 HTTPS 链接。",
+      "name": "名称（可选）",
+      "link": "固定链接",
+      "file": "选择本机文件",
+      "hint": "要固定消息，请点对话中回复按钮旁的图钉。",
+      "search": "搜索固定内容",
+      "unavailable": "无法打开固定内容，请检查来源和访问权限。",
+      "heading": "固定",
+      "removeName": "取消固定「{{name}}」",
+      "readError": "无法读取固定内容。",
+      "noMatch": "没有匹配的固定内容",
+      "empty": "可在这里固定消息、链接或文件。"
+    },
     "connectorBrowser": {
       "openIn": "打开方式…",
       "regularBrowser": "此电脑的默认浏览器",

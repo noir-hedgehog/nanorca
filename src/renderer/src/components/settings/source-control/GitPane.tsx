@@ -154,6 +154,7 @@ export function GitPane({
         displayedGitUsername={displayedGitUsername}
       />
     ) : null,
+    process.env.ORCA_SLIM_DESKTOP !== '1' &&
     matchesSettingsSearch(searchQuery, {
       title: getJiraIssueKeyCasingTitle(t),
       description: getJiraIssueKeyCasingDescription(t),

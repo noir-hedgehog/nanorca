@@ -1,5 +1,8 @@
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../agent-launch/permissions/agent-chat-permission-mode-option-id'
-import { unlistedModelLabel } from '../../../agent-session/options/model-catalog/model-id-label'
+import {
+  unlistedModelLabel,
+  unlistedModelDescription
+} from '../../../agent-session/options/model-catalog/model-id-label'
 import { classifyAgentModels } from '../../../agent-session/options/model-catalog/legacy-agent-models'
 import type {
   AgentSessionOptionCatalog,
@@ -178,7 +181,7 @@ export function withTrackedNativeChatModel(
     seeded ?? {
       id: trackedId,
       label: unlistedModelLabel(record.agent, trackedId),
-      description: trackedId,
+      description: unlistedModelDescription(record.agent, trackedId),
       options: []
     }
   ]

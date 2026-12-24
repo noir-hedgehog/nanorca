@@ -1,6 +1,21 @@
 import type { PersistedUIState } from '../orca-profiles/persisted-ui-state-types'
 import type { StatusBarItem } from '../ui-chrome/ui-chrome-types'
 
+// Filter at presentation time so switching editions retains the user's saved layout.
+const OMITTED_SLIM_METERS: ReadonlySet<StatusBarItem> = new Set([
+  'claude',
+  'gemini',
+  'opencode-go',
+  'grok',
+  'copilot',
+  'zcode',
+  'muse'
+])
+
+export function supportsStatusBarItem(id: StatusBarItem): boolean {
+  return process.env.ORCA_SLIM_DESKTOP !== '1' || !OMITTED_SLIM_METERS.has(id)
+}
+
 export const DEFAULT_STATUS_BAR_ITEMS: StatusBarItem[] = [
   'claude',
   'codex',

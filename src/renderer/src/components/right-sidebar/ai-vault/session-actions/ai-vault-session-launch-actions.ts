@@ -108,6 +108,7 @@ export function useAiVaultSessionLaunchActions({
     [buildResumeCommand]
   )
 
+  const pendingResumes = useRef(new Set<string>())
   const launchInTerminal = useCallback(
     (
       session: AiVaultSession,
@@ -125,6 +126,18 @@ export function useAiVaultSessionLaunchActions({
       if (!targetId) {
         return
       }
+      // Opening native chat in a new CLI forks a copy. Only resume requests share a launch.
+      const pending = session.structuredSession ? null : pendingResumes.current
+      const key = JSON.stringify([
+        session.executionHostId,
+        session.agent,
+        session.id,
+        targetId.worktreeId
+      ])
+      if (pending?.has(key)) {
+        return
+      }
+      pending?.add(key)
       void prepareStartup(targetId.worktreeId)
         .then((startup) =>
           launchAiVaultSessionAndReveal(
@@ -135,6 +148,7 @@ export function useAiVaultSessionLaunchActions({
         .catch((error: unknown) =>
           notifyAiVaultSessionPreparationFailure(error, session.agent, describeFailure)
         )
+        .finally(() => pending?.delete(key))
     },
     [activeWorktree?.id, activeWorktreeId, targetState]
   )

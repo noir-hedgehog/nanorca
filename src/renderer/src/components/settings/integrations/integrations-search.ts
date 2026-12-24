@@ -17,7 +17,7 @@ export const INTEGRATION_SETTING_TARGET_IDS = {
   linear: LINEAR_INTEGRATION_SECTION_ID
 } as const
 
-export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
+const getAllIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
   {
     targetSectionId: INTEGRATION_SETTING_TARGET_IDS.github,
     title: translate(
@@ -245,3 +245,12 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   }
 ])
+
+export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() =>
+  getAllIntegrationsPaneSearchEntries().filter(
+    ({ targetSectionId }) =>
+      process.env.ORCA_SLIM_DESKTOP !== '1' ||
+      targetSectionId === INTEGRATION_SETTING_TARGET_IDS.github ||
+      targetSectionId === INTEGRATION_SETTING_TARGET_IDS.gitlab
+  )
+)

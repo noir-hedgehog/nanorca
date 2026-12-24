@@ -62,7 +62,11 @@ const REMOTE_MANAGED_HOOK_INSTALLERS: readonly RemoteManagedHookInstaller[] =
             })
         ],
         ['cursor', (sftp, remoteHome) => cursorHookService.installRemote(sftp, remoteHome)],
-        ['dsh', (sftp, remoteHome) => dshHookService.installRemote(sftp, remoteHome)]
+        ['dsh', (sftp, remoteHome) => dshHookService.installRemote(sftp, remoteHome)],
+        [
+          'antigravity',
+          (sftp, remoteHome) => antigravityHookService.installRemote(sftp, remoteHome)
+        ]
       ]
     : [
         [

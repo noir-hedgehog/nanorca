@@ -4,41 +4,20 @@ import type { ProviderChild } from '../provider-process/provider-child'
 import { isProviderExitSignal, notifyProviderChild } from '../provider-process/provider-child'
 import type {
   ProviderRelayAttachResult,
-  ProviderRelayDetachPolicy,
   ProviderRelayExit
 } from '../daemon/protocol/daemon-provider-relay-protocol'
-import type { ProviderRelayChannel } from './provider-relay-channel'
+import type { RelayedProviderChildOptions } from './relayed-provider-child-options'
+export type { RelayedProviderChildOptions } from './relayed-provider-child-options'
 import { sendRelayedProviderDetach, type RelayedDetachPolicy } from './relayed-provider-detach'
 import { RelayedProviderAttachSnapshot } from './relayed-provider-attach-snapshot'
 import { RelayedProviderInput, type RelayState } from './relayed-provider-input'
 import { RelayedProviderExitCleanup } from './relayed-provider-exit'
-import type { RelayedProviderOutput, ProviderRelayAckFloor } from './relayed-provider-output'
+import type { RelayedProviderOutput } from './relayed-provider-output'
 import type { ProviderRelayRecordTaking } from './relayed-provider-consumption'
-import {
-  attachContinuation,
-  RelayedProviderContinuation,
-  type ProviderRelayItemContinuation
-} from './relayed-provider-continuation'
+import { attachContinuation, RelayedProviderContinuation } from './relayed-provider-continuation'
 
 /** How long an attach waits for its preamble's stream events after the reply. */
 const PREAMBLE_WAIT_MS = 10_000
-
-export type RelayedProviderChildOptions = {
-  channel: ProviderRelayChannel
-  relayId: string
-  pid: number
-  /** Read at each attach and detach, so a settings change applies to the next one. */
-  policy: () => ProviderRelayDetachPolicy
-  /** During quit a dropped stream is the hand-off itself, not a fault to recover from. */
-  quitting?: () => boolean
-  /** Acks wait for it; false (streamed text not saved yet) skips the ack unless `force` saved it. */
-  durable?: (force: boolean) => Promise<boolean>
-  /** Holds output until `releaseOutput()`, except the lines this lets through (answers to new requests). */
-  passWhileHeld?: (line: string) => boolean
-  ackFloor?: ProviderRelayAckFloor
-  /** Re-keys items a cap-cut replay starts inside, so they never overwrite their saved rows. */
-  continuation?: ProviderRelayItemContinuation
-}
 
 /**
  * An agent the terminal daemon owns, seen through the relay as a child process: stdout is the
@@ -251,6 +230,12 @@ export class RelayedProviderChild extends EventEmitter implements ProviderChild 
    *  before any attach). */
   replayAcked = (): boolean =>
     this.output.ackedThrough(this.attachResult?.replayThroughSeq ?? Infinity)
+
+  scheduleReplayAck(): void {
+    if (this.state === 'attached' && this.stdin.writableLength === 0 && !this.replayAcked()) {
+      this.output.scheduleAck()
+    }
+  }
 
   /** After a hand-back: output held for a chat that never opened goes (the daemon keeps it). */
   dropHeldOutput(): void {

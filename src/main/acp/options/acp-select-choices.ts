@@ -1,3 +1,4 @@
+import { parseDshModelTuple } from '../../../shared/agent-session/options/model-catalog/dsh-model-id'
 import {
   SessionConfigSelectGroupSchema,
   SessionConfigSelectOptionSchema,
@@ -50,6 +51,10 @@ function uniqueListedModels(rows: readonly ListedModelChoice[]): ListedModelChoi
 function disambiguateGroupedModelLabels(
   choices: readonly GroupedSelectChoice[]
 ): ListedModelChoice[] {
+  choices = choices.map((choice) => {
+    const route = parseDshModelTuple(choice.value)
+    return route ? { ...choice, name: route[1], groupName: choice.groupName || route[0] } : choice
+  })
   const nameCounts = new Map<string, number>()
   for (const choice of choices) {
     nameCounts.set(choice.name, (nameCounts.get(choice.name) ?? 0) + 1)
@@ -72,11 +77,13 @@ export function acpListedModels(
   return uniqueListedModels(
     modelOption
       ? disambiguateGroupedModelLabels(acpGroupedSelectChoices(modelOption))
-      : (models?.availableModels.map((model) => ({
-          id: model.modelId,
-          label: model.name,
-          ...(model.description ? { description: model.description } : {})
-        })) ?? [])
+      : disambiguateGroupedModelLabels(
+          (models?.availableModels ?? []).map((model) => ({
+            value: model.modelId,
+            name: model.name,
+            ...(model.description ? { description: model.description } : {})
+          }))
+        )
   )
 }
 

@@ -1,3 +1,4 @@
+import { supportsStatusBarItem } from '../../../../../shared/status-bar/status-bar-defaults'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type {
   ProviderRateLimits,
@@ -22,6 +23,9 @@ export function isStatusBarItemAvailable(
   id: StatusBarItem,
   detectedAgentIds: TuiAgent[] | null
 ): boolean {
+  if (!supportsStatusBarItem(id)) {
+    return false
+  }
   if (!CLI_GATED_ITEMS.has(id)) {
     return true
   }
@@ -38,6 +42,9 @@ export function isAntigravityStatusBarItemAvailable(
   antigravityTarget?: RateLimitRuntimeTarget,
   antigravityConfigured?: boolean
 ): boolean {
+  if (!supportsStatusBarItem('antigravity')) {
+    return false
+  }
   return (
     antigravityConfigured === true ||
     antigravityTarget?.runtime === 'wsl' ||
@@ -51,5 +58,8 @@ export function isZcodeStatusBarItemAvailable(
   detectedAgentIds: TuiAgent[] | null,
   zcodePlanApiKeyConfigured: boolean | undefined
 ): boolean {
+  if (!supportsStatusBarItem('zcode')) {
+    return false
+  }
   return zcodePlanApiKeyConfigured === true || isStatusBarItemAvailable('zcode', detectedAgentIds)
 }

@@ -25,6 +25,7 @@ import {
   type BotAutomationCardRow
 } from './bot-automation-card'
 import type { BotNeedsYouAsks } from './BotNeedsYouSection'
+import { BotHomePins } from './pins/BotHomePins'
 import { BotUpcomingSection } from './BotUpcomingSection'
 import { useBotForWorkspace, useBotGroupForWorkspace } from './bot-workspace'
 import { BotGroupItemsPanel } from './BotGroupItemsPanel'
@@ -34,6 +35,7 @@ import {
   BOT_ITEM_GROUP_IDS,
   BOT_ITEM_NO_FILTER,
   botItemsByDispatch,
+  isBotItemFilterOn,
   type BotItemFilter
 } from '../../../../shared/bots/bot-item-groups'
 import {
@@ -302,6 +304,11 @@ function BotActivityTab({
         {list.read && shownRead.refreshFailed ? (
           <BotItemsReadFailed stale onRetry={shownRead.retry} />
         ) : null}
+        {process.env.ORCA_SLIM_DESKTOP === '1' &&
+          !readOnly &&
+          !offline &&
+          !isBotItemFilterOn(filter) &&
+          !personPick && <ChatWorkersActivity liveOnly />}
         {/* Asks lead Needs you in every item-read state: loading, failed or empty. */}
         <BotItemsSection
           bot={bot}
@@ -320,6 +327,11 @@ function BotActivityTab({
           personMark={personMark}
           teammate={botPickedOther(pick, entries)?.label ?? null}
         />
+      </fieldset>
+      {process.env.ORCA_SLIM_DESKTOP === '1' && !readOnly ? (
+        <BotHomePins bot={bot} offline={offline} />
+      ) : null}
+      <fieldset disabled={offline} className="contents">
         <BotProjectContextChip
           bot={bot}
           readOnly={readOnly || offline}

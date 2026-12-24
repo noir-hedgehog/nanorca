@@ -37,9 +37,9 @@ export async function discoverAiVaultSessionSources(args: {
             ...opencodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
             ...zcodeDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
             ...hermesDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-            ...devinDatabaseDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
-            ...antigravityDiscoveries(options, wslHomeDirs, limitPerAgent, issues)
+            ...devinDatabaseDiscoveries(options, wslHomeDirs, limitPerAgent, issues)
           ]),
+      ...antigravityDiscoveries(options, wslHomeDirs, limitPerAgent, issues),
       ...cursorAcpDiscoveries(options, wslHomeDirs, limitPerAgent, issues)
     ]),
     Promise.all(
