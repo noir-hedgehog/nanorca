@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+unset NODE_OPTIONS NODE_PATH
+export ELECTRON_RUN_AS_NODE=1
+exec "/Applications/Orca Slim.app/Contents/MacOS/Orca Slim" "$(dirname "$0")/tab.cjs" "$@"

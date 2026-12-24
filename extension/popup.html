@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>nanorca Browser</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script defer src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="mark.svg" alt="" /><b>nanorca</b
+      ><button id="connect" title="重新连接本机"><i></i><span>连接中</span></button>
+    </header>
+    <section id="live" hidden>
+      <div class="line"><strong>页面协作中</strong><time></time></div>
+      <p id="who"></p>
+      <div id="pending" hidden>
+        <strong>允许点击这个元素？</strong>
+        <p id="target"></p>
+        <div class="line"><button id="no">拒绝</button><button id="yes">允许一次</button></div>
+      </div>
+      <button id="stop">■　停止协作</button>
+    </section>
+    <main>
+      <nav>
+        <button data-mode="page">网页</button><button data-mode="selection">选区</button
+        ><button data-mode="element">选元素</button><button data-mode="shot">截图</button>
+      </nav>
+      <article>
+        <div class="line"><strong id="title"></strong><small id="size"></small></div>
+        <div id="site"></div>
+        <p id="preview"></p>
+        <img id="image" alt="当前可见区域" hidden />
+      </article>
+      <textarea
+        rows="2"
+        maxlength="1500"
+        placeholder="希望 Bot 做什么？（可选）"
+        aria-label="任务说明"
+      ></textarea>
+      <div class="dest">
+        <label>本机 Bot<select id="bot" aria-label="本机 Bot"></select></label>
+        <label>目标会话<select id="chat" aria-label="目标会话"></select></label>
+      </div>
+      <label class="switch"
+        ><span>允许临时操作此页<small>5 分钟 · 可读、翻页，点击需逐次确认</small></span
+        ><input type="checkbox" id="control"
+      /></label>
+      <div id="privacy">仅发送预览内容、标题和地址路径。请先核对隐私信息。</div>
+      <button id="send" disabled>发送到会话 <span>↗</span></button>
+    </main>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

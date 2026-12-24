@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "nanorca Browser",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "将当前网页、选区、元素或截图交给选定的本机 nanorca 会话，可为当前页面开启限时协作。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsvWRxb2Isxhpghpf5kaGC9WdU8aAAwkJzbrfV8nb55VKz9fWu+rUk7FGPHTXqszvxEa9t9sIAI0DhBsz3AzgUH9hkAaqCuUfOUHCdIOdgSoX8SoX6zMiast9B3ROpc5H1eeQz8l73VBjp7y3sQaWi17GF0rf6OsD/hmTpoeIudK6YFpdfIxx1cnOGWTS/7dGZWMt/jdSmsK/NzHZR6S1iIcoOHIP+n/Ll1e2MbmIEsPHFYaTIXmLWVDEciLPyvxVcaToZlFOYmI1pqO8czsSJzSUQERp5edoe6oQMKbJCoucrlLBRNWb3lXbnLEIcym520yQjcfxIOV5AtmgsgjW8wIDAQAB",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "发送到 nanorca"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": ["activeTab", "scripting", "nativeMessaging", "storage", "contextMenus", "alarms"],
+  "incognito": "not_allowed"
+}

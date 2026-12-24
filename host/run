@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+umask 077
+dir="$(cd "$(dirname "$0")" && pwd)"
+cd "$HOME"
+unset NODE_OPTIONS NODE_PATH ELECTRON_EXTRA_LAUNCH_ARGS
+export ELECTRON_RUN_AS_NODE=1
+exec "/Applications/Orca Slim.app/Contents/MacOS/Orca Slim" "$dir/host.cjs" "$@"

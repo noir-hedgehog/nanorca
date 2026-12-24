@@ -1,0 +1,5 @@
+.DS_Store
+test-local
+popup.png
+*.zip
+node_modules/
