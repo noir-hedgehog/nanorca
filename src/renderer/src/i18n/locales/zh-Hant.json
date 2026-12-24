@@ -5438,9 +5438,9 @@
         "activitySubagentCount_one": "{{count}} 個子代理程式正在執行"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca 是開放原始碼專案。如果它今天幫到了你，在 GitHub 上給顆星能幫助其他開發者找到它。",
+        "30c36231c1": "nanorca 是開放原始碼專案。如果它今天幫到了你，在 GitHub 上給顆星能幫助其他開發者找到它。",
         "b5e685e4d9": "關閉",
-        "5f6df21046": "喜歡 Orca 嗎？",
+        "5f6df21046": "喜歡 nanorca 嗎？",
         "2d67b6c849": "在 GitHub 上給星",
         "af3c9bbb37": "正在給星…",
         "d32015fec7": "正在開啟...",
@@ -10922,7 +10922,7 @@
           "5cb5475664": "關閉固定分頁前確認"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "在 GitHub 上為 Orca 加上星號",
+          "6922c1fa2b": "在 GitHub 上為 nanorca 加上星號",
           "964acc6bb4": "加上星號"
         },
         "GeneralUpdateSettingsSection": {
@@ -13102,7 +13102,7 @@
             "06ea5a69a6": "GitHub",
             "e4fb4516d0": "星星",
             "e0b8c8bc25": "透過 gh CLI 在 GitHub 上為此專案加上星號，以示支援。",
-            "36a72f0d9e": "在 GitHub 上為 Orca 加上星號",
+            "36a72f0d9e": "在 GitHub 上為 nanorca 加上星號",
             "95b63edde7": "claude",
             "3462308bd3": "Token",
             "660528b048": "成本",
@@ -21861,7 +21861,7 @@
             "openGithub": "開啟 GitHub",
             "starOnGithub": "在 GitHub 上加星",
             "onboardingCompleted": "入門流程已完成！",
-            "body": "如果你目前喜歡 Orca，在 GitHub 上加星可以幫助其他開發者發現它。",
+            "body": "如果你目前喜歡 nanorca，在 GitHub 上加星可以幫助其他開發者發現它。",
             "dismiss": "關閉",
             "later": "稍後"
           }

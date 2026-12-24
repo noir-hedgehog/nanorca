@@ -5141,9 +5141,9 @@
         "9b40d7b018": "Copier"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca est open source. Si ça vous a aidé aujourd'hui, une étoile GitHub aide d'autres développeurs à le découvrir.",
+        "30c36231c1": "nanorca est open source. Si ça vous a aidé aujourd'hui, une étoile GitHub aide d'autres développeurs à le découvrir.",
         "b5e685e4d9": "Ignorer",
-        "5f6df21046": "Vous appréciez Orca ?",
+        "5f6df21046": "Vous appréciez nanorca ?",
         "2d67b6c849": "Mettre une étoile sur GitHub",
         "af3c9bbb37": "Ajout de l'étoile…",
         "d32015fec7": "Ouverture...",
@@ -10753,7 +10753,7 @@
           "confirm_running_work_close": "Confirmer avant de fermer des conversations ou terminaux actifs"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "Ajouter une étoile à Orca sur GitHub",
+          "6922c1fa2b": "Ajouter une étoile à nanorca sur GitHub",
           "964acc6bb4": "Ajouter une étoile"
         },
         "GeneralUpdateSettingsSection": {
@@ -12934,7 +12934,7 @@
             "06ea5a69a6": "github",
             "e4fb4516d0": "étoile",
             "e0b8c8bc25": "Soutenez le projet avec une étoile GitHub via la CLI gh.",
-            "36a72f0d9e": "Ajouter une étoile à Orca sur GitHub",
+            "36a72f0d9e": "Ajouter une étoile à nanorca sur GitHub",
             "95b63edde7": "claude",
             "3462308bd3": "tokens",
             "660528b048": "coût",
@@ -21809,7 +21809,7 @@
             "openGithub": "Ouvrir GitHub",
             "starOnGithub": "Mettre une étoile sur GitHub",
             "onboardingCompleted": "Prise en main terminée !",
-            "body": "Si Orca vous plaît jusqu'ici, une étoile GitHub aide d'autres développeurs à le découvrir.",
+            "body": "Si nanorca vous plaît jusqu'ici, une étoile GitHub aide d'autres développeurs à le découvrir.",
             "dismiss": "Ignorer",
             "later": "Plus tard"
           }

@@ -4522,9 +4522,9 @@
         "9b40d7b018": "Copiar"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca es de código abierto. Si te ayudó hoy, una estrella en GitHub ayuda a otros desarrolladores a encontrarlo.",
+        "30c36231c1": "nanorca es de código abierto. Si te ayudó hoy, una estrella en GitHub ayuda a otros desarrolladores a encontrarlo.",
         "b5e685e4d9": "Descartar",
-        "5f6df21046": "¿Disfrutando de Orca?",
+        "5f6df21046": "¿Disfrutando de nanorca?",
         "2d67b6c849": "Dar estrella en GitHub",
         "af3c9bbb37": "Dando estrella...",
         "d32015fec7": "Abriendo...",
@@ -10134,7 +10134,7 @@
           "confirm_running_work_close": "Confirmar antes de cerrar chats o terminales activos"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "Dale una estrella a Orca en GitHub",
+          "6922c1fa2b": "Dale una estrella a nanorca en GitHub",
           "964acc6bb4": "Dar una estrella"
         },
         "GeneralUpdateSettingsSection": {
@@ -12267,7 +12267,7 @@
             "06ea5a69a6": "github",
             "e4fb4516d0": "estrella",
             "e0b8c8bc25": "Apoya el proyecto con una estrella de GitHub mediante la CLI gh.",
-            "36a72f0d9e": "Dar una estrella a Orca en GitHub",
+            "36a72f0d9e": "Dar una estrella a nanorca en GitHub",
             "95b63edde7": "claude",
             "3462308bd3": "tokens",
             "660528b048": "costo",
@@ -21190,7 +21190,7 @@
             "openGithub": "Abrir GitHub",
             "starOnGithub": "Dar star en GitHub",
             "onboardingCompleted": "¡Onboarding completado!",
-            "body": "Si Orca te está gustando, una star en GitHub ayuda a que otros desarrolladores lo descubran.",
+            "body": "Si nanorca te está gustando, una star en GitHub ayuda a que otros desarrolladores lo descubran.",
             "dismiss": "Descartar",
             "later": "Más tarde"
           }

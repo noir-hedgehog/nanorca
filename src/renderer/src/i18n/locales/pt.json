@@ -6922,7 +6922,7 @@
             "06ea5a69a6": "github",
             "e4fb4516d0": "estrela",
             "e0b8c8bc25": "Apoie o projeto com uma estrela no GitHub via CLI do gh.",
-            "36a72f0d9e": "Dar estrela ao Orca no GitHub",
+            "36a72f0d9e": "Dar estrela ao nanorca no GitHub",
             "95b63edde7": "claude",
             "3462308bd3": "tokens",
             "660528b048": "custo",
@@ -10796,7 +10796,7 @@
           "ee110e1830": "Nenhuma ref base padrão"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "Dar estrela ao Orca no GitHub",
+          "6922c1fa2b": "Dar estrela ao nanorca no GitHub",
           "964acc6bb4": "Dar Estrela"
         },
         "MobileEmulatorAgentControlRow": {
@@ -22960,9 +22960,9 @@
         }
       },
       "StarNagCard": {
-        "30c36231c1": "O Orca é open source. Se ele ajudou hoje, uma estrela no GitHub ajuda outros desenvolvedores a encontrá-lo.",
+        "30c36231c1": "O nanorca é open source. Se ele ajudou hoje, uma estrela no GitHub ajuda outros desenvolvedores a encontrá-lo.",
         "b5e685e4d9": "Descartar",
-        "5f6df21046": "Está gostando do Orca?",
+        "5f6df21046": "Está gostando do nanorca?",
         "2d67b6c849": "Dar estrela no GitHub",
         "af3c9bbb37": "Dando estrela…",
         "d32015fec7": "Abrindo...",
@@ -23207,7 +23207,7 @@
             "openGithub": "Abrir GitHub",
             "starOnGithub": "Dar estrela no GitHub",
             "onboardingCompleted": "Integração concluída!",
-            "body": "Se você está gostando do Orca até agora, uma estrela no GitHub ajuda outros desenvolvedores a descobri-lo.",
+            "body": "Se você está gostando do nanorca até agora, uma estrela no GitHub ajuda outros desenvolvedores a descobri-lo.",
             "dismiss": "Descartar",
             "later": "Mais tarde"
           }

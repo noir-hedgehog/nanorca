@@ -5452,9 +5452,9 @@
         "activitySubagentCount_one": "{{count}} subagent running"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca is open source. If it helped today, a GitHub star helps other developers find it.",
+        "30c36231c1": "nanorca is open source. If it helped today, a GitHub star helps other developers find it.",
         "b5e685e4d9": "Dismiss",
-        "5f6df21046": "Enjoying Orca?",
+        "5f6df21046": "Enjoying nanorca?",
         "2d67b6c849": "Star on GitHub",
         "af3c9bbb37": "Starring…",
         "d32015fec7": "Opening...",
@@ -10936,7 +10936,7 @@
           "5cb5475664": "Confirm before closing pinned tabs"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "Star Orca on GitHub",
+          "6922c1fa2b": "Star nanorca on GitHub",
           "964acc6bb4": "Star"
         },
         "GeneralUpdateSettingsSection": {
@@ -13116,7 +13116,7 @@
             "06ea5a69a6": "github",
             "e4fb4516d0": "star",
             "e0b8c8bc25": "Support the project with a GitHub star via the gh CLI.",
-            "36a72f0d9e": "Star Orca on GitHub",
+            "36a72f0d9e": "Star nanorca on GitHub",
             "95b63edde7": "claude",
             "3462308bd3": "tokens",
             "660528b048": "cost",
@@ -21875,7 +21875,7 @@
             "openGithub": "Open GitHub",
             "starOnGithub": "Star on GitHub",
             "onboardingCompleted": "Onboarding completed!",
-            "body": "If you’re enjoying Orca so far, a GitHub star helps other developers discover it.",
+            "body": "If you’re enjoying nanorca so far, a GitHub star helps other developers discover it.",
             "dismiss": "Dismiss",
             "later": "Later"
           }

@@ -158,7 +158,7 @@ export const ZH_VALUE_OVERRIDES = {
   'Orca first': 'Orca 优先',
   'Orca Mobile': 'Orca Mobile',
   'Orca logo': 'Orca 标志',
-  'Enjoying Orca?': '喜欢 Orca 吗？',
+  'Enjoying nanorca?': '喜欢 nanorca 吗？',
   'Get to know Orca': '了解 Orca',
   'Expand Orca': '展开 Orca',
   'Support Orca': '支持 Orca',

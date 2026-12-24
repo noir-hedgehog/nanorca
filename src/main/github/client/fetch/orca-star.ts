@@ -1,8 +1,8 @@
+import { STAR_REPOSITORY } from '../../../../shared/github/repositories/star-target'
 import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-file'
 import { acquire, release } from '../../execution/github-operation-slots'
 import { runAsDefaultWslCliUserAct } from '../../../git/command-runner/hosted-cli/default-wsl-cli-fallback'
 import { noteRateLimitSpend, rateLimitGuard } from '../../api/rate-limit'
-export const ORCA_REPO = 'stablyai/orca'
 
 // Bound optional star prompts more tightly than user work; failures can fall back to the browser.
 const STAR_GH_TIMEOUT_MS = 15_000
@@ -45,7 +45,7 @@ async function runOrcaStarredCheck(): Promise<boolean | null> {
   await acquire()
   try {
     const { stdout, stderr } = await ghExecFileAsync(
-      ['api', '--include', `user/starred/${ORCA_REPO}`],
+      ['api', '--include', `user/starred/${STAR_REPOSITORY}`],
       { encoding: 'utf-8', timeout: STAR_GH_TIMEOUT_MS }
     )
     noteRateLimitSpend('core', 1)
@@ -72,7 +72,7 @@ export async function starOrca(): Promise<boolean> {
   try {
     // Starring is always a click, so it may start the stopped distro its gh lives in (E9).
     await runAsDefaultWslCliUserAct(() =>
-      ghExecFileAsync(['api', '-X', 'PUT', `user/starred/${ORCA_REPO}`], {
+      ghExecFileAsync(['api', '-X', 'PUT', `user/starred/${STAR_REPOSITORY}`], {
         encoding: 'utf-8',
         timeout: STAR_GH_TIMEOUT_MS
       })

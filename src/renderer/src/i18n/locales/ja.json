@@ -4440,9 +4440,9 @@
         "9b40d7b018": "コピー"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca はオープンソースです。今日役に立ったなら、GitHub のスターが他の開発者の発見につながります。",
+        "30c36231c1": "nanorca はオープンソースです。今日役に立ったなら、GitHub のスターが他の開発者の発見につながります。",
         "b5e685e4d9": "閉じる",
-        "5f6df21046": "Orca を楽しんでいますか？",
+        "5f6df21046": "nanorca を楽しんでいますか？",
         "2d67b6c849": "GitHub でスターを付ける",
         "af3c9bbb37": "スターを付けています…",
         "d32015fec7": "開いています…",
@@ -9909,7 +9909,7 @@
           "confirm_running_work_close": "実行中のチャットやターミナルを閉じる前に確認する"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "GitHub 上のスター Orca",
+          "6922c1fa2b": "GitHub 上のスター nanorca",
           "964acc6bb4": "スター"
         },
         "GeneralUpdateSettingsSection": {
@@ -12079,7 +12079,7 @@
             "06ea5a69a6": "GitHub",
             "e4fb4516d0": "星",
             "e0b8c8bc25": "gh CLI を介して GitHub スターでプロジェクトをサポートします。",
-            "36a72f0d9e": "GitHub 上のスター Orca",
+            "36a72f0d9e": "GitHub 上のスター nanorca",
             "95b63edde7": "claude",
             "3462308bd3": "トークン",
             "660528b048": "料金",
@@ -20863,7 +20863,7 @@
             "openGithub": "GitHub を開く",
             "starOnGithub": "GitHub でスターを付ける",
             "onboardingCompleted": "初期設定が完了しました！",
-            "body": "ここまでの Orca を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。",
+            "body": "ここまでの nanorca を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。",
             "dismiss": "閉じる",
             "later": "後で"
           }
