@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f2" />
-    <title>nanorca — 多种智能体，一个工作台</title>
+    <title>nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台</title>
     <meta
       name="description"
-      content="nanorca 是为 Apple 芯片 Mac 精简的开源 AI 工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，配对 Linux 服务器，在手表上查看任务进度。"
+      content="nanorca（Orca Slim）是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。"
     />
-    <meta property="og:title" content="nanorca — 多种智能体，一个工作台" />
+    <meta property="og:title" content="nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台" />
     <meta
       property="og:description"
-      content="Codex, Cursor & DeepSeek Harness. An open-source workspace for Apple silicon Macs."
+      content="nanorca (Orca Slim) is an open-source AI coding workspace for Codex, Cursor and DeepSeek Harness on Apple silicon Macs."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://noir-hedgehog.github.io/nanorca/assets/breach.webp" />
@@ -22,7 +22,31 @@
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css?v=3" />
-    <script defer src="site.js?v=3"></script>
+    <script defer src="site.js?v=4"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "nanorca",
+        "alternateName": "Orca Slim",
+        "url": "https://noir-hedgehog.github.io/nanorca/",
+        "description": "nanorca（Orca Slim）是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS 13.4+",
+        "processorRequirements": "Apple silicon",
+        "softwareVersion": "1.4.309 Preview 1",
+        "downloadUrl": "https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1",
+        "mainEntityOfPage": "https://noir-hedgehog.github.io/nanorca/",
+        "subjectOf": {
+          "@type": "TechArticle",
+          "url": "https://github.com/noir-hedgehog/nanorca/blob/main/docs/readme/nanorca-guide.md",
+          "headline": "nanorca setup and workflows"
+        },
+        "sameAs": "https://github.com/noir-hedgehog/nanorca",
+        "isBasedOn": "https://github.com/stablyai/orca",
+        "license": "https://github.com/noir-hedgehog/nanorca/blob/main/LICENSE"
+      }
+    </script>
   </head>
   <body>
     <header id="top">
@@ -38,10 +62,7 @@
           <button id="lang" aria-label="English / 中文">
             <svg class="ic globe" aria-hidden="true"><use href="assets/icons.svg#globe"></use></svg>
             <span>EN</span></button
-          ><a
-            class="git"
-            aria-label="GitHub"
-            href="https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1"
+          ><a class="git" aria-label="GitHub" href="https://github.com/noir-hedgehog/nanorca"
             ><svg class="ic github" aria-hidden="true"><use href="assets/icons.svg#github"></use></svg> GitHub
             <svg class="ic arrow-up-right" aria-hidden="true">
               <use href="assets/icons.svg#arrow-up-right"></use></svg></a
@@ -396,6 +417,25 @@
           <h2><span data-en="Questions">常见问题</span></h2>
         </div>
         <div>
+          <details id="chrome-selection">
+            <summary>
+              <span data-en="How do I send selected text from Chrome to a Bot?"
+                >怎么把 Chrome 选中的文字发给 Bot？</span
+              >
+              <svg class="ic plus" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </summary>
+            <p>
+              <span
+                data-en="Install nanorca Browser, select a passage on a web page, click the whale icon and choose 选区. Review the excerpt and pick a local Bot and chat. You can send text with temporary control off."
+                >安装 nanorca Browser 后，在网页选中文字，点击虎鲸图标并选择「选区」。核对预览，选择本机 Bot
+                和目标会话即可发送。只分享文字时无需开启临时操作。</span
+              >
+              <a
+                href="https://github.com/noir-hedgehog/nanorca/blob/main/docs/readme/nanorca-guide.md#chrome-selection"
+                ><span data-en="Setup and examples">查看操作示例</span> ↗</a
+              >
+            </p>
+          </details>
           <details>
             <summary>
               <span data-en="How does nanorca relate to Orca?">nanorca 和 Orca 是什么关系？</span>
@@ -458,7 +498,7 @@
       <div class="wrap">
         <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="42" height="30" />nanorca</a>
         <div>
-          <a href="https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1"
+          <a href="https://github.com/noir-hedgehog/nanorca"
             >GitHub
             <svg class="ic arrow-up-right" aria-hidden="true">
               <use href="assets/icons.svg#arrow-up-right"></use></svg></a

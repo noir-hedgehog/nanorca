@@ -210,7 +210,10 @@ $('#copy').onclick = async () => {
 }
 function language() {
   document.documentElement.lang = en ? 'en' : 'zh-CN'
-  document.title = t('nanorca — 多种智能体，一个工作台', 'nanorca — Many agents, one workspace')
+  document.title = t(
+    'nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台',
+    'nanorca (Orca Slim) — AI coding workspace for Apple silicon Macs',
+  )
   $('#lang span').textContent = t('EN', '中文')
   labels.forEach(([el, cn]) => (el.textContent = t(cn, el.dataset.en)))
   build()
