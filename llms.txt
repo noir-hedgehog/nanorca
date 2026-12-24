@@ -1,0 +1,16 @@
+# nanorca (Orca Slim)
+
+> An open-source coding workspace for Apple silicon Macs. Manage Codex, Cursor and DeepSeek Harness sessions, delegate scoped tasks to background workers, or pair with a Linux runtime.
+
+## Product and workflows
+
+- [Project and downloads](https://noir-hedgehog.github.io/nanorca/): Desktop preview, extension, source builds and FAQ.
+- [Setup and examples](https://github.com/noir-hedgehog/nanorca/blob/main/docs/readme/nanorca-guide.md): English and Chinese workflows and limitations.
+- [Mac preview](https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1): Apple silicon, macOS 13.4 or later, ad hoc signed and unnotarized.
+- [Linux runtime](https://github.com/noir-hedgehog/nanorca/blob/mac-slim/docs/slim-server.md): Build the server from source.
+
+## Chrome extension
+
+- [Send selected text to a local Bot](https://noir-hedgehog.github.io/nanorca/en/browser/): Installation, screenshots, temporary access and troubleshooting.
+- [将 Chrome 选区发给本机 Bot](https://noir-hedgehog.github.io/nanorca/browser/): 安装、选区、截图、临时授权和故障排查。
+- [nanorca Browser 0.1.0](https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0): macOS download and checksums. Manual installation, local chats only.

@@ -1420,3 +1420,16 @@ footer .wrap > a:last-child {
     width: 16px;
   }
 }
+
+.guide-links {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.guide-links a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide-links a:hover {
+  color: var(--ink);
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 Chrome 把网页选区发给 nanorca Bot · nanorca Browser</title>
+<meta name="description" content="在 Mac 上安装 nanorca Browser，选择本机 Bot 和会话，只发送需要的网页片段。了解截图如何保存、临时操作何时结束，以及连接失败时怎么检查。">
+<link rel="canonical" href="https://noir-hedgehog.github.io/nanorca/browser/">
+<link rel="alternate" hreflang="zh-CN" href="https://noir-hedgehog.github.io/nanorca/browser/">
+<link rel="alternate" hreflang="en" href="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<link rel="alternate" hreflang="x-default" href="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<meta property="og:title" content="用 Chrome 把网页选区发给 nanorca Bot">
+<meta property="og:type" content="article">
+<meta property="og:description" content="在 Mac 上安装 nanorca Browser，选择本机 Bot 和会话，只发送需要的网页片段。了解截图如何保存、临时操作何时结束，以及连接失败时怎么检查。">
+<meta property="og:url" content="https://noir-hedgehog.github.io/nanorca/browser/">
+<meta property="og:image" content="https://noir-hedgehog.github.io/nanorca/assets/breach.webp">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "url": "https://noir-hedgehog.github.io/nanorca/browser/",
+  "headline": "用 Chrome 把网页选区发给 nanorca Bot",
+  "description": "在 Mac 上安装 nanorca Browser，选择本机 Bot 和会话，只发送需要的网页片段。了解截图如何保存、临时操作何时结束，以及连接失败时怎么检查。",
+  "inLanguage": "zh-CN",
+  "about": {
+    "@id": "https://noir-hedgehog.github.io/nanorca/#app",
+    "@type": "SoftwareApplication",
+    "name": "nanorca",
+    "url": "https://noir-hedgehog.github.io/nanorca/"
+  },
+  "citation": [
+    "https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md",
+    "https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0",
+    "https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1"
+  ]
+}
+</script>
+</head>
+<body>
+<header><a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="43" height="32"> nanorca</a>
+<a href="../en/browser/" hreflang="en" lang="en">English ↗</a></header>
+<main>
+<article>
+<div class="version">nanorca Browser 0.1.0　/　macOS</div>
+<h1>用 Chrome 把<span>网页选区</span>发给 <span>nanorca Bot</span></h1>
+<p class="intro">nanorca Browser 通过 Chrome 的本地消息通道，把你选中的内容交给这台 Mac 上指定的 Orca Slim 会话。只发一段文字时，可以关闭临时操作。</p>
+<nav aria-label="目录"><a href="#install">安装与连接</a>
+<a href="#selection">只发选区</a>
+<a href="#privacy">Bot 能看到什么？</a>
+<a href="#troubleshooting">连接与卸载</a></nav>
+<section id="install"><h2><a href="#install">安装与连接</a></h2>
+<ol>
+<li>将 <a href="https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1">Mac 预览版</a>放在 <code>/Applications/Orca Slim.app</code> 并启动。需要 Apple 芯片和 macOS 13.4 或更高版本。预览版未经 Apple 公证，若系统拦截，请保留安全设置并参考<a href="../#start">源码构建说明</a>。</li>
+<li>下载<a href="https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0">插件压缩包及校验文件</a>。解压后在终端进入 <code>nanorca-browser</code> 目录，检查脚本后运行 <code>./install.command</code>，无需 sudo。</li>
+<li>在 Chrome 地址栏输入 <code>chrome://extensions</code>，打开开发者模式，选择「加载已解压的扩展程序」。按 ⌘⇧G 输入下面的安装路径。</li>
+</ol>
+<pre><code>~/Library/Application Support/nanorca Browser/extension</code></pre></section>
+<section id="selection"><h2><a href="#selection">只发选区</a></h2>
+<p>在普通网页上选中一段文字，点虎鲸图标，选择「选区」。核对预览中的标题、网址路径和内容，选好本机 Bot 和目标会话。保持「临时操作」关闭，附上任务说明再发送。</p>
+<blockquote>例如，选中一段 API 变更说明，问「哪些参数被废弃了？请逐项引用原文，列出替代写法。没有说明的标为未知。」</blockquote>
+<p>插件会记住上次成功发送的目标。换项目时再核对一次。显示排队代表会话已接收，结果请回到该会话查看。</p></section>
+<section id="privacy"><h2><a href="#privacy">Bot 能看到什么？</a></h2>
+<p><strong>网页和选区</strong>　「网页」最多提取 12,000 个字符。只想分享一段时选「选区」。发送前检查是否含有敏感信息，你配置的外部模型服务可能会处理这些资料。</p>
+<p><strong>截图</strong>　截图只覆盖可见区域，JPEG 保存在 <code>~/.nanorca-browser/captures/</code>。会话收到的是本机路径。Bot 需要本机读文件权限和图片识别能力，删除文件后可能无法重读。</p>
+<p><strong>临时操作</strong>　开启后，即使只发选区，该会话也能读取整页正文、列出可见按钮和链接、翻页。每次点击都需要你在 25 秒内确认。授权最多持续 5 分钟，换标签页、刷新、页面跳转或停止协作会提前结束。已发送的内容不会撤回。</p></section>
+<section id="troubleshooting"><h2><a href="#troubleshooting">连接与卸载</a></h2>
+<p><strong>找不到目标会话？</strong> 0.1.0 只列本机 Bot。确认应用正在运行、路径正确，加载的是上方安装目录。重新运行安装脚本后，在扩展管理页点「重新加载」，回普通网页查看是否显示「已连接本机」。</p>
+<p><strong>发送结果不明？</strong> 先到目标会话检查，避免重复发送。排队也会占用临时操作的授权时间。</p>
+<p><strong>如何卸载？</strong> 先从 Chrome 移除扩展，再到原解压目录运行 <code>./install.command --remove</code>。历史消息和截图会保留。</p></section>
+</article>
+</main>
+<footer><a href="https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md">插件说明与源码 ↗</a><a href="../#start">获取 nanorca ↗</a></footer>
+</body>
+</html>

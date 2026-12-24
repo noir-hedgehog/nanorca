@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send selected text from Chrome to a nanorca Bot · nanorca Browser</title>
+<meta name="description" content="Install nanorca Browser on macOS, choose a local Bot and chat, and share an excerpt. Learn where screenshots go, when temporary access ends and how to reconnect.">
+<link rel="canonical" href="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<link rel="alternate" hreflang="zh-CN" href="https://noir-hedgehog.github.io/nanorca/browser/">
+<link rel="alternate" hreflang="en" href="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<link rel="alternate" hreflang="x-default" href="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<meta property="og:title" content="Send selected text from Chrome to a nanorca Bot">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Install nanorca Browser on macOS, choose a local Bot and chat, and share an excerpt. Learn where screenshots go, when temporary access ends and how to reconnect.">
+<meta property="og:url" content="https://noir-hedgehog.github.io/nanorca/en/browser/">
+<meta property="og:image" content="https://noir-hedgehog.github.io/nanorca/assets/breach.webp">
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../../guide.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "url": "https://noir-hedgehog.github.io/nanorca/en/browser/",
+  "headline": "Send selected text from Chrome to a nanorca Bot",
+  "description": "Install nanorca Browser on macOS, choose a local Bot and chat, and share an excerpt. Learn where screenshots go, when temporary access ends and how to reconnect.",
+  "inLanguage": "en",
+  "about": {
+    "@id": "https://noir-hedgehog.github.io/nanorca/#app",
+    "@type": "SoftwareApplication",
+    "name": "nanorca",
+    "url": "https://noir-hedgehog.github.io/nanorca/"
+  },
+  "citation": [
+    "https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md",
+    "https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0",
+    "https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1"
+  ]
+}
+</script>
+</head>
+<body>
+<header><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="43" height="32"> nanorca</a>
+<a href="../../browser/" hreflang="zh-CN" lang="zh-CN">简体中文 ↗</a></header>
+<main>
+<article>
+<div class="version">nanorca Browser 0.1.0　/　macOS</div>
+<h1>Send selected text from Chrome to a nanorca Bot</h1>
+<p class="intro">nanorca Browser uses Chrome Native Messaging to send a selection to a specific Orca Slim chat on this Mac. You can share text with temporary access turned off.</p>
+<nav aria-label="Contents"><a href="#install">Install and connect</a>
+<a href="#selection">Share an excerpt</a>
+<a href="#privacy">What can the Bot see?</a>
+<a href="#troubleshooting">Troubleshooting and removal</a></nav>
+<section id="install"><h2><a href="#install">Install and connect</a></h2>
+<ol>
+<li>Launch the <a href="https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1">Mac preview</a> from <code>/Applications/Orca Slim.app</code>. It requires Apple silicon and macOS 13.4 or later. If macOS blocks the unnotarized preview, keep your security settings and see the <a href="../../#start">source build instructions</a>.</li>
+<li>Download the <a href="https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0">extension ZIP and checksums</a>. Unzip it, open the <code>nanorca-browser</code> directory in Terminal, inspect the installer and run <code>./install.command</code> without sudo.</li>
+<li>Open <code>chrome://extensions</code>, enable Developer mode and choose Load unpacked. Press ⌘⇧G and enter the installed path below.</li>
+</ol>
+<pre><code>~/Library/Application Support/nanorca Browser/extension</code></pre></section>
+<section id="selection"><h2><a href="#selection">Share an excerpt</a></h2>
+<p>Select a passage on a regular web page. Click the whale icon and choose <b>选区</b> (selection). Check the preview, including the title and URL path. Choose a local Bot and chat, leave <b>临时操作</b> (temporary access) off, add your question and send.</p>
+<blockquote>Try selecting an API changelog and asking “Which parameters were deprecated? Quote the relevant lines and list each replacement. Mark any missing information as unknown.”</blockquote>
+<p>The extension remembers the last successful destination. Check it again when switching projects. A queued message has reached the chat. Return to that chat for the answer.</p></section>
+<section id="privacy"><h2><a href="#privacy">What can the Bot see?</a></h2>
+<p><strong>Text.</strong> Web page mode extracts up to 12,000 characters. Use selection mode for a passage. Review sensitive details before sending. Configured external model providers may process the shared content.</p>
+<p><strong>Screenshots.</strong> The visible area is saved as a JPEG in <code>~/.nanorca-browser/captures/</code>. The chat receives a local path. The Bot needs local file access and image support. Deleting the file may prevent the chat from reading it again.</p>
+<p><strong>Temporary access.</strong> Even if you send only a selection, enabling this option lets that chat read the full page text, list visible links and buttons, and scroll. Each click needs confirmation within 25 seconds. Access ends after five minutes or earlier if you switch tabs, refresh, navigate or stop the session. Stopping leaves previous shares intact.</p></section>
+<section id="troubleshooting"><h2><a href="#troubleshooting">Troubleshooting and removal</a></h2>
+<p><strong>Missing chat?</strong> Version 0.1.0 lists local Bots only. Check the app path and make sure it is running. Load the installed directory above. After rerunning the installer, reload the extension and look for “已连接本机” (connected locally) on a regular page.</p>
+<p><strong>Unclear send status?</strong> Check the target chat before retrying to avoid duplicates. Queue time counts toward the temporary access window.</p>
+<p><strong>Removing the extension?</strong> Remove it from Chrome first, then run <code>./install.command --remove</code> in the original unpacked directory. Existing messages and screenshots remain.</p></section>
+</article>
+</main>
+<footer><a href="https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md">Extension docs and source ↗</a><a href="../../#start">Get nanorca ↗</a></footer>
+</body>
+</html>

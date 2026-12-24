@@ -1,0 +1,60 @@
+@font-face {
+  font-family: Geist;
+  src: url(assets/geist.woff2) format("woff2");
+  font-display: swap;
+}
+body {
+  color: #191a18;
+  background: #faf8f2;
+  font: 17px/1.8 Geist, "PingFang SC", sans-serif;
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(20px, 5vw, 50px);
+  overflow-wrap: anywhere;
+}
+header, footer, nav, .brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+header, footer {
+  justify-content: space-between;
+  font-size: 15px;
+  padding: 22px 0;
+}
+header { border-bottom: 1px solid #deded7; }
+footer { margin: 56px 0 26px; border-top: 1px solid #deded7; }
+.brand { gap: 9px; font-weight: 700; letter-spacing: -.04em; font-size: 23px; }
+.version {
+  font-size: 14px;
+  margin-top: clamp(36px, 7vw, 74px);
+  color: #a23418;
+  font-weight: 600;
+}
+h1 {
+  font-size: clamp(32px, 5.3vw, 54px);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+  text-wrap: balance;
+  margin: 14px 0 24px;
+}
+.intro { color: #545550; font-size: clamp(17px, 2vw, 20px); }
+nav { border-block: 1px solid #deded7; padding: 16px 0; margin: 32px 0; font-size: 15px; }
+section { scroll-margin-top: 20px; margin-top: 44px; }
+h2 { font-size: clamp(23px, 4vw, 30px); line-height: 1.28; letter-spacing: -.03em; }
+h2 a, header a { text-decoration: none; color: inherit; }
+h2 a:hover::after { content: " #"; }
+a { color: #a23418; text-underline-offset: 4px; }
+a:hover { color: #74220d; }
+ol { padding-left: 1.5em; }
+li { margin: .8em 0; }
+li::marker { color: #a23418; font-weight: 600; }
+blockquote { margin: 24px 0; border-left: 3px solid #dc4828; padding: 3px 0 3px 20px; }
+code { font-size: .9em; }
+pre { background: #242521; color: #faf8f2; padding: 18px; white-space: pre-wrap; border-radius: 10px; }
+h1 span { white-space: nowrap; }
+@media (max-width: 540px) {
+  nav { display: grid; grid-template-columns: auto 1fr; gap: 12px; font-size: 14px; }
+  nav:lang(en) { grid-template-columns: 1fr; gap: 5px; }
+}

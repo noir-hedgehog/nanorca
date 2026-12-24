@@ -12,22 +12,24 @@
     <meta property="og:title" content="nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台" />
     <meta
       property="og:description"
-      content="nanorca (Orca Slim) is an open-source AI coding workspace for Codex, Cursor and DeepSeek Harness on Apple silicon Macs."
+      content="在 Apple 芯片 Mac 上用 nanorca 管理 Codex、Cursor 和 DeepSeek Harness 会话，或从 Chrome 将选区发给本机 Bot。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://noir-hedgehog.github.io/nanorca/assets/breach.webp" />
     <meta property="og:url" content="https://noir-hedgehog.github.io/nanorca/" />
     <meta property="og:image:alt" content="水墨虎鲸跃出海面，背后升起红日" />
     <link rel="canonical" href="https://noir-hedgehog.github.io/nanorca/" />
+    <link rel="sitemap" type="application/xml" href="sitemap.xml" />
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
     <script defer src="site.js?v=4"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "nanorca",
+        "@id": "https://noir-hedgehog.github.io/nanorca/#app",
         "alternateName": "Orca Slim",
         "url": "https://noir-hedgehog.github.io/nanorca/",
         "description": "nanorca（Orca Slim）是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。",
@@ -386,7 +388,7 @@
                 <button aria-pressed="true" data-platform="mac">macOS</button
                 ><button aria-pressed="false" data-platform="linux">Linux Server</button>
               </div>
-              <p id="requires"></p>
+              <p id="requires">使用搭载 Apple 芯片的 Mac，准备 Node.js 24、pnpm 12.18.0、Xcode 命令行工具、Swift 和 Rust（含 Cargo）。</p>
               <a
                 id="doc"
                 class="textLink"
@@ -405,8 +407,11 @@
                   <span><span data-en="Copy">复制</span></span>
                 </button>
               </div>
-              <pre><code id="cmd"></code></pre>
-              <div id="output"></div>
+              <pre><code id="cmd">git clone --depth 1 --branch nanorca-v1.4.309-preview.1 https://github.com/noir-hedgehog/nanorca.git
+cd nanorca
+pnpm install --frozen-lockfile --ignore-scripts
+bash config/scripts/desktop-build/build-mac-slim.sh</code></pre>
+              <div id="output">构建产物位于 dist/slim/mac-arm64/Orca Slim.app</div>
             </div>
           </div>
         </div>
@@ -415,6 +420,10 @@
         <div>
           <div class="eyebrow"><span></span>FAQ</div>
           <h2><span data-en="Questions">常见问题</span></h2>
+          <p class="guide-links">
+            <a href="browser/" lang="zh-CN">Chrome 插件指南</a> ·
+            <a href="en/browser/" lang="en">Chrome guide</a>
+          </p>
         </div>
         <div>
           <details id="chrome-selection">
