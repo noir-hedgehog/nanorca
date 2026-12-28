@@ -77,7 +77,9 @@ function extract(mode) {
   }
   if (
     mode === 'shot' &&
-    [...document.querySelectorAll('input[type=password]')].some((e) => e.value && e.getClientRects().length)
+    [...document.querySelectorAll('input[type=password]')].some(
+      (e) => e.value && e.getClientRects().length,
+    )
   )
     return { error: '当前页存在已填写的密码框，已取消截图。' }
   return {
@@ -126,7 +128,12 @@ function picker() {
     'pointermove',
     (e) => {
       const { x, y, width, height } = e.target.getBoundingClientRect()
-      Object.assign(box.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' })
+      Object.assign(box.style, {
+        left: x + 'px',
+        top: y + 'px',
+        width: width + 'px',
+        height: height + 'px',
+      })
     },
     opts,
   )
@@ -166,12 +173,15 @@ async function clearPick(tab) {
     if (!lease) badge('')
   }
 }
-async function showPopup() {
-  try {
-    await chrome.action.openPopup()
-  } catch {
-    if (!lease) badge('✓')
-  }
+function openPanel(tab) {
+  chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {
+    if (!lease) badge('!')
+  })
+}
+chrome.action.onClicked.addListener(openPanel)
+async function intent(tab, mode) {
+  await db.set({ intent: { tab: tab.id, window: tab.windowId, mode, at: Date.now() } })
+  chrome.runtime.sendMessage({ event: 'intent' }).catch(() => {})
 }
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -187,9 +197,9 @@ chrome.runtime.onInstalled.addListener(() => {
       })
   })
 })
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  await db.set({ intent: { tab: tab.id, mode: info.menuItemId, at: Date.now() } })
-  await showPopup()
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  openPanel(tab)
+  void intent(tab, info.menuItemId)
 })
 async function capture(m) {
   const r = await run(m.tab, m.doc, extract, [m.mode])
@@ -199,6 +209,7 @@ async function capture(m) {
     if (!pick || pick.tab !== m.tab || pick.doc !== p.doc || Date.now() - pick.at > 90000)
       fail('请重新选取元素。')
     p.text = pick.text
+    await clearPick(m.tab)
   }
   if (m.mode === 'shot') {
     const t = await active(m.tab)
@@ -292,10 +303,16 @@ async function operate(l, q, approved = false) {
   }
 }
 async function send(m) {
-  if (sending || lease) fail('请先结束当前操作。')
+  if (
+    sending ||
+    (lease && (m.payload || m.control || !lease.ready || m.bot !== lease.bot || m.chat !== lease.chat))
+  )
+    fail('请先结束当前操作。')
   sending = true
   try {
     const p = m.payload
+    if (!p && !m.control)
+      return await call({ op: 'send', mode: 'chat', chat: m.chat, bot: m.bot, note: m.note })
     const v = await run(p.tab, p.doc, extract, ['verify'])
     if (v.result.url !== p.url) fail('页面地址已变化。')
     const msg = { ...p, op: 'send', chat: m.chat, bot: m.bot, note: m.note, control: m.control }
@@ -308,6 +325,8 @@ async function send(m) {
       window: t.windowId,
       doc: p.doc,
       name: m.name,
+      bot: m.bot,
+      chat: m.chat,
       expires: Date.now() + 300000,
     })
     return await new Promise((resolve, reject) => {
@@ -334,6 +353,7 @@ async function send(m) {
     })
   } finally {
     sending = false
+    chrome.runtime.sendMessage({ event: 'refresh' }).catch(() => {})
   }
 }
 async function handle(m, s) {
@@ -341,12 +361,13 @@ async function handle(m, s) {
     await active(s.tab.id)
     await db.set({ pick: { text: m.text, tab: s.tab.id, doc: s.documentId, at: Date.now() } })
     chrome.alarms.create('pick', { when: Date.now() + 90000 })
-    await showPopup()
+    await intent(s.tab, 'element')
     return
   }
-  if (s.url !== chrome.runtime.getURL('popup.html')) fail('只接受扩展面板请求。')
+  if (s.url !== chrome.runtime.getURL('sidebar.html')) fail('只接受扩展面板请求。')
   if (m.op === 'bots') return call({ op: 'bots' })
   if (m.op === 'chats') return call({ op: 'chats', bot: m.bot })
+  if (m.op === 'history') return call({ op: 'history', bot: m.bot, chat: m.chat })
   if (m.op === 'capture') {
     if (m.mode !== 'element') await clearPick()
     return capture(m)
@@ -360,6 +381,9 @@ async function handle(m, s) {
       sending,
       lease: lease && {
         name: lease.name,
+        bot: lease.bot,
+        chat: lease.chat,
+        ready: !!lease.ready,
         expires: lease.expires,
         label: lease.pending?.label,
         seq: lease.pending?.q.seq,
@@ -382,7 +406,7 @@ async function handle(m, s) {
   }
   if (m.op === 'send') {
     const data = await send(m)
-    await clearPick()
+    if (m.payload) await clearPick()
     return data
   }
   fail('未知操作。')

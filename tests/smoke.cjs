@@ -40,7 +40,9 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     if (!real) {
       fs.writeFileSync(
         host + '/run',
-        fs.readFileSync(host + '/run', 'utf8').replace('cd "$HOME"', 'export HOME="' + tmp + '"\ncd "$HOME"'),
+        fs
+          .readFileSync(host + '/run', 'utf8')
+          .replace('cd "$HOME"', 'export HOME="' + tmp + '"\ncd "$HOME"'),
       )
       fs.writeFileSync(
         host + '/cli.cjs',
@@ -49,6 +51,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
   let result
   if(args[1]==='list') result={bots:[{id:'b'.repeat(36),name:'Demo Bot',chats:{}},{id:'c'.repeat(36),server:'cloud',name:'Remote'}]}
   if(args[1]==='chats')result={bot:'Demo Bot',chats:[{id:'a'.repeat(36),home:true,homeOf:'owner'},{id:'b'.repeat(36),title:'临时工作区'},{id:'c'.repeat(36),closed:true}]}
+  if(args[1]==='read')result={kind:'chat',orcaSessionId:args[3].split(':')[1],entries:[{kind:'message',role:'user',text:'我们上次说到哪里了？'},{kind:'message',role:'assistant',text:args[3].endsWith('a')?'正在整理浏览器侧栏的设计。可以继续检查页面，也可以直接接着聊。':'临时会话的回复'}]}
   if(args[1]==='send'){
    fs.writeFileSync(process.env.HOME+'/sent',JSON.stringify(args))
    result={status:'accepted',receipt:{delivery:'admitted_queued'}}
@@ -90,48 +93,62 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     const { targetId } = targetInfos.find((t) => t.url.startsWith('http://127.0.0.1:'))
     await cdp.send('Extensions.triggerAction', { id, targetId })
     await pause(350)
-    const popup = () => require('./panel.cjs')(worker, profile)
-    let p = await popup()
-    await pause(1200)
-    console.log(
-      'panel',
-      await p.innerText('#title'),
-      await p.locator('#connect').innerText(),
-      await p.locator('#notice').innerText(),
-      await p.locator('#size').innerText(),
-    )
-    assert.equal(await p.locator('#connect').innerText(), '已连接本机')
-    assert.ok((await p.locator('#preview').innerText()).includes('隔离'))
-    assert.ok(!(await p.locator('#site').innerText()).includes('secret'))
-    await p.selectOption('#bot', { index: 1 })
-    await p.waitForFunction(() => document.querySelector('#chat').options.length > 0)
+    let p = await require('./panel.cjs')(worker, profile)
+    await p.waitForSelector('#list button')
     if (real) {
       console.log('live list OK')
       return
     }
-    assert.equal(await p.locator('#bot option').count(), 2)
-    assert.equal(await p.locator('#chat option').count(), 2)
-    await p.locator('textarea').fill('帮我整理一下页面里提到的功能。')
-    await p.screenshot({ path: base + '/popup.png' })
+    assert.equal(await p.locator('#list button').count(), 2)
+    await p.locator('#search').fill('临时')
+    assert.equal(await p.locator('#list button').count(), 1)
+    await p.click('#list button')
+    await p.waitForSelector('.answer')
+    assert.equal(await p.innerText('.answer'), '临时会话的回复')
+    assert.equal(await p.innerText('#preview'), '')
+    await p.locator('textarea').fill('继续')
+    await p.click('#send')
+    await p.waitForFunction(() => document.querySelector('#notice').textContent.includes('已排队'))
+    const sent = () => JSON.parse(fs.readFileSync(tmp + '/sent', 'utf8'))
+    assert.equal(sent()[5], '继续')
+    assert.equal(sent()[3], 'orca_session_id:' + 'b'.repeat(36))
+    const win = await worker.evaluate(async () => (await chrome.windows.getCurrent()).id)
+    await worker.evaluate((windowId) => chrome.sidePanel.close({ windowId }), win)
+    await pause(300)
+    await cdp.send('Extensions.triggerAction', { id, targetId })
+    p = await require('./panel.cjs')(worker, profile)
+    await p.waitForSelector('.answer')
+    assert.equal(await p.innerText('.answer'), '临时会话的回复')
+    await p.locator('textarea').fill('此草稿不应进入主会话')
+    await p.click('#choose')
+    await p.click('#list button')
+    await p.waitForFunction(() => document.querySelector('.answer')?.textContent.includes('侧栏'))
+    assert.equal(await p.evaluate('document.querySelector("textarea").value'), '')
+    await p.locator('textarea').fill('请帮我看看这页。')
+    if (process.env.CHAT_PREVIEW) await p.screenshot({ path: process.env.CHAT_PREVIEW })
+    await p.click('#add')
+    await p.click('[data-mode=page]')
+    await p.waitForFunction(() => document.querySelector('#preview').textContent.includes('隔离'))
+    assert.ok(!(await p.locator('#site').innerText()).includes('secret'))
+    if (process.env.PREVIEW) await p.screenshot({ path: process.env.PREVIEW })
     await page.evaluate(() => getSelection().selectAllChildren(document.querySelector('p')))
     await p.click('[data-mode=selection]')
     await p.waitForFunction(() => document.querySelector('#preview').textContent.startsWith('这是一个'))
     await page.evaluate(() => (document.querySelector('input').value = 'dummy'))
     await p.click('[data-mode=shot]')
-    await p.waitForFunction(() => document.querySelector('#title').innerText.includes('密码框'))
+    await p.waitForFunction(() => document.querySelector('#notice').innerText.includes('密码框'))
     await page.evaluate(() => (document.querySelector('input').value = ''))
     await p.click('[data-mode=shot]')
     await p.waitForSelector('#image:visible')
     await p.click('#send')
     await p.waitForFunction(() => document.querySelector('#notice').textContent.includes('已排队'))
-    const sent = () => JSON.parse(fs.readFileSync(tmp + '/sent', 'utf8'))
     assert.ok(sent()[5].includes('.jpg') && !sent()[5].includes('secret') && !sent().includes('--now'))
     assert.equal(fs.readdirSync(tmp + '/.nanorca-browser/captures').length, 1)
     await p.click('[data-mode=element]')
     await pause(250)
     await page.click('button')
     await pause(450)
-    p = await popup()
+
     await p.waitForFunction(() => document.querySelector('#preview').textContent.includes('展开说明'))
     assert.ok((await p.innerText('#preview')).includes('button'))
     assert.ok(!(await page.title()).includes('clicked'))
@@ -139,6 +156,10 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     await p.click('#send')
     await p.waitForSelector('#live:visible')
     const key = sent()[5].match(/tab" ([0-9a-f]{24}) read/)[1]
+    await p.locator('textarea').fill('继续协作')
+    await p.click('#send')
+    await p.waitForFunction(() => document.querySelector('#notice').textContent.includes('已排队'))
+    assert.equal(sent()[5], '继续协作')
     const read = await command(key, 'read')
     const mismatch = await new Promise((r) =>
       execFile(
@@ -165,6 +186,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     await p.click('#stop')
     await pause(250)
     assert.equal(await command(key, 'read'), 'blocked')
+    await p.click('[data-mode=page]')
     await p.waitForSelector('#send:enabled')
     await p.check('#control')
     await p.click('#send')
@@ -174,7 +196,8 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     await pause(250)
     assert.equal(await command(key2, 'read'), 'blocked')
     await pause(300)
-    p = await popup()
+
+    await p.click('[data-mode=page]')
     await p.waitForSelector('#send:enabled')
     await p.check('#control')
     await p.click('#send')
@@ -183,6 +206,13 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms))
     await ctx.newPage()
     await pause(250)
     assert.equal(await command(key3, 'read'), 'blocked')
+    await p.waitForFunction(() => document.querySelector('#live').hidden)
+    await page.bringToFront()
+    await p.click('[data-mode=page]')
+    await p.waitForSelector('#attach:visible')
+    await ctx.newPage()
+    await p.waitForFunction(() => document.querySelector('#attach').hidden)
+    assert.equal(await p.innerText('#chat'), '主会话')
     console.log('All checks passed')
   } finally {
     if (ctx) await ctx.close()

@@ -53,5 +53,34 @@ async function call(args) {
   assert.deepEqual(args.slice(0, 5), ['agent', 'send', '--id', 'orca_session_id:' + chat, '--text'])
   assert.ok(!/user:pass|secret|#info/.test(args[5]))
   assert.equal(JSON.parse(args[5].split('\n').at(-1)).excerpt, payload.text)
+  for (const bad of [{ chat: closed }, { bot: remote }])
+    await assert.rejects(request({ op: 'history', bot, chat, ...bad }, call))
+  await assert.rejects(
+    request({ op: 'send', mode: 'chat', bot, chat, note: 'test', control: true }, call),
+  )
+  assert.equal(messages.length, 1)
+  const read = (id) => async (a) =>
+    a[1] === 'read'
+      ? {
+          kind: 'chat',
+          orcaSessionId: id,
+          state: 'working',
+          entries: [
+            { kind: 'tool', text: 'private' },
+            { kind: 'message', role: 'system', text: 'private' },
+            { kind: 'message', role: 'user', text: args[5] },
+            { kind: 'message', role: 'assistant', text: '<img src=x>' },
+          ],
+        }
+      : call(a)
+  await assert.rejects(request({ op: 'history', bot, chat }, read(remote)))
+  const history = await request({ op: 'history', bot, chat }, read(chat))
+  assert.equal(history.working, true)
+  assert.deepEqual(history.messages, [
+    { role: 'user', text: '请归纳\n〔附网页资料〕' },
+    { role: 'assistant', text: '<img src=x>' },
+  ])
+  await request({ ...payload, mode: 'chat' }, call)
+  assert.equal(messages.at(-1)[5], payload.note)
   console.log('Boundary checks passed')
 })()

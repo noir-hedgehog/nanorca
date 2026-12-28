@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>nanorca</title>
+    <link rel="stylesheet" href="sidebar.css" />
+    <script defer src="sidebar.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="choose" aria-haspopup="dialog" aria-label="切换 Bot 和会话">
+        <img src="mark.svg" alt="" /><span
+          ><b id="bot">nanorca</b><small id="chat">选择会话</small></span
+        >
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <button id="connect" class="icon" title="重新连接并刷新" aria-label="重新连接并刷新">
+        <svg viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 1 0-1 6M20 4v6h-6" /></svg>
+      </button>
+    </header>
+    <section id="live" hidden>
+      <div class="row"><b>页面协作中</b><time></time><button id="stop">停止协作</button></div>
+      <small id="who"></small>
+      <div id="pending" hidden>
+        <b>允许点击这个元素？</b>
+        <p id="target"></p>
+        <div class="row">
+          <button id="no">拒绝</button><button id="yes" class="solid">允许一次</button>
+        </div>
+      </div>
+    </section>
+    <main id="thread" tabindex="0" aria-label="最近消息">
+      <section id="intro">
+        <img src="mark.svg" alt="" />
+        <h1>从哪段对话继续？</h1>
+        <p>选择本机已有的会话，<br />在浏览器里接着聊。</p>
+        <button id="start" class="solid">选择会话</button>
+      </section>
+      <section id="messages"></section>
+    </main>
+    <footer>
+      <div id="notice" role="status"></div>
+      <div id="composer">
+        <section id="attach" hidden>
+          <div class="row">
+            <strong id="title"></strong><small id="size"></small
+            ><button class="icon" id="remove" aria-label="移除网页资料">×</button>
+          </div>
+          <small id="site"></small>
+          <p id="preview"></p>
+          <img id="image" hidden alt="本页可见区域截图" />
+          <small id="privacy"></small>
+          <label><input type="checkbox" id="control" />允许读页和翻页 5 分钟，点击需确认</label>
+        </section>
+        <textarea aria-label="消息" rows="2" maxlength="8000" placeholder="发消息…"></textarea>
+        <div class="row tools">
+          <button id="add" aria-expanded="false" aria-controls="menu">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>添加网页
+          </button>
+          <span id="state"></span>
+          <button id="send" class="solid icon" title="发送 (Enter)" aria-label="发送" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
+          </button>
+        </div>
+        <nav id="menu" hidden>
+          <button data-mode="page">网页正文</button><button data-mode="selection">选中文字</button>
+          <button data-mode="element">选取元素</button><button data-mode="shot">可见区域截图</button>
+        </nav>
+      </div>
+    </footer>
+    <dialog aria-label="选择会话">
+      <div class="row"><b>切换会话</b><button class="icon" id="close" aria-label="关闭">×</button></div>
+      <input type="search" id="search" placeholder="搜索 Bot 或会话" aria-label="搜索 Bot 或会话" />
+      <div id="list"></div>
+      <small id="hint" role="status"></small>
+    </dialog>
+  </body>
+</html>

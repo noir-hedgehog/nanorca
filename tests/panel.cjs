@@ -1,15 +1,16 @@
-// Chromium exposes extension popups as targets outside Playwright's tab collection.
+// Chromium exposes extension side panels as targets outside Playwright's tab collection.
 const fs = require('node:fs')
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 module.exports = async function panel(worker, profile) {
   const port = Number(fs.readFileSync(profile + '/DevToolsActivePort', 'utf8').split('\n')[0])
   const find = async () =>
     (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find((t) =>
-      t.url.endsWith('popup.html'),
+      t.url.endsWith('sidebar.html'),
     )
-  if (!(await find())) await worker.evaluate(() => chrome.action.openPopup())
+  for (let n = 0; n < 30 && !(await find()); n++) await pause(100)
   await pause(250)
   const target = await find()
+  if (!target) throw Error('Missing sidebar')
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((res, rej) => {
     ws.onopen = res
@@ -49,14 +50,16 @@ module.exports = async function panel(worker, profile) {
     await evaluate(el(s) + '.click()')
   }
   return {
+    evaluate,
     locator: (s) => ({
       innerText: () => evaluate(el(s) + '.innerText'),
       count: () => evaluate('document.querySelectorAll(' + JSON.stringify(s) + ').length'),
-      fill: (v) => evaluate(el(s) + '.value=' + JSON.stringify(v)),
+      fill: (v) =>
+        evaluate(
+          el(s) + '.value=' + JSON.stringify(v) + ';' + el(s) + '.dispatchEvent(new Event("input"))',
+        ),
     }),
     waitForFunction: (f) => wait('(' + f + ')()'),
-    selectOption: (s, { index }) =>
-      evaluate(el(s) + '.selectedIndex=' + index + ';' + el(s) + '.dispatchEvent(new Event("change"))'),
     click,
     check: click,
     innerText: (s) => evaluate(el(s) + '.innerText'),
