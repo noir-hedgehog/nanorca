@@ -8,8 +8,8 @@
 
 | If you want to…                                           | Start here                                                                                                                            | Requirements                                       |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Run coding agents on a Mac                                | [nanorca 1.4.309 Preview 1](https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1)                         | Apple silicon, macOS 13.4 or later                 |
-| Send a selection or screenshot from Chrome to a local Bot | [nanorca Browser 0.1.0](https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0)                                         | The Mac app and a manually loaded Chrome extension |
+| Run coding agents on a Mac                                | [nanorca 1.4.309 Preview 1](https://github.com/noir-hedgehog/orca-fork/releases/tag/nanorca-v1.4.309-preview.1)                         | Apple silicon, macOS 13.4 or later                 |
+| Send a selection or screenshot from Chrome to a local Bot | [nanorca Browser 0.1.0](https://github.com/noir-hedgehog/orca-fork/releases/tag/browser-v0.1.0)                                         | The Mac app and a manually loaded Chrome extension |
 | Work on a remote Linux host                               | [Slim server build guide](https://github.com/noir-hedgehog/nanorca/blob/3c5009fe906cb3592efc156e1fc055ec3bb2d685/docs/slim-server.md) | Build from source, then pair the Mac client        |
 
 **Mac users:** choose the desktop preview even if GitHub marks the extension as **Latest**. The ZIP is ad hoc signed and has no Apple notarization. macOS may block it. Keep system security settings in place and use the [Mac source build guide](https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md) if needed.
@@ -36,6 +36,6 @@ Yes. Orca Slim uses a separate application ID and data directory. Original chats
 
 ### Where is the source for the download?
 
-Use the [Mac release tree](https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1) or the [browser extension tree](https://github.com/noir-hedgehog/nanorca/tree/browser-v0.1.0). The default branch retains the upstream code baseline. Building its HEAD will not reproduce the Slim preview.
+Use the [Mac release tree](https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1) or the [browser extension tree](https://github.com/noir-hedgehog/nanorca/tree/browser-v0.1.0). The main branch tracks nanorca development. The original downloads remain on [orca-fork](https://github.com/noir-hedgehog/orca-fork/releases), the fork used for [Orca](https://github.com/stablyai/orca) contributions. Upstream workflows are archived in [.github/upstream-workflows](.github/upstream-workflows) so their schedules and releases do not run here.
 
 [MIT license](LICENSE) · [Original Orca README at the fork baseline](https://github.com/noir-hedgehog/nanorca/blob/88cbdfc64b2b8991fffe600baeb66b313161a539/README.md)

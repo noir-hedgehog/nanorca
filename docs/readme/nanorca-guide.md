@@ -8,8 +8,8 @@ The Mac desktop and Chrome extension have separate releases. The extension needs
 
 | Component                        | Release asset                                                                                                                 | Matching documentation                                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Mac app                          | [nanorca-1.4.309-preview.1-macos-arm64.zip](https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1) | [Build and data directories](https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md) |
-| Chrome extension and native host | [nanorca-browser-0.1.0-mac.zip](https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0)                         | [Install, permissions and removal](https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md)              |
+| Mac app                          | [nanorca-1.4.309-preview.1-macos-arm64.zip](https://github.com/noir-hedgehog/orca-fork/releases/tag/nanorca-v1.4.309-preview.1) | [Build and data directories](https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md) |
+| Chrome extension and native host | [nanorca-browser-0.1.0-mac.zip](https://github.com/noir-hedgehog/orca-fork/releases/tag/browser-v0.1.0)                         | [Install, permissions and removal](https://github.com/noir-hedgehog/nanorca/blob/browser-v0.1.0/README.md)              |
 
 Download the ZIP and `SHA256SUMS` from **the same release** into a folder of their own. Both releases use the same checksum filename. In that folder run:
 

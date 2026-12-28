@@ -8,8 +8,8 @@
 
 | 用途                                   | 下载或构建                                                                                                                       | 使用条件                            |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 在 Mac 上使用多个编程智能体            | [nanorca 1.4.309 Preview 1](https://github.com/noir-hedgehog/nanorca/releases/tag/nanorca-v1.4.309-preview.1)                    | Apple 芯片，macOS 13.4 或更高版本   |
-| 把 Chrome 网页、选区或截图发到已有会话 | [nanorca Browser 0.1.0](https://github.com/noir-hedgehog/nanorca/releases/tag/browser-v0.1.0)                                    | 先安装 Mac 应用，再手动加载扩展     |
+| 在 Mac 上使用多个编程智能体            | [nanorca 1.4.309 Preview 1](https://github.com/noir-hedgehog/orca-fork/releases/tag/nanorca-v1.4.309-preview.1)                    | Apple 芯片，macOS 13.4 或更高版本   |
+| 把 Chrome 网页、选区或截图发到已有会话 | [nanorca Browser 0.1.0](https://github.com/noir-hedgehog/orca-fork/releases/tag/browser-v0.1.0)                                    | 先安装 Mac 应用，再手动加载扩展     |
 | 在 Linux 主机运行服务端                | [Linux 源码构建指南](https://github.com/noir-hedgehog/nanorca/blob/3c5009fe906cb3592efc156e1fc055ec3bb2d685/docs/slim-server.md) | 在服务器构建，完成配对后从 Mac 访问 |
 
 **首次安装请选 Mac 预览版。** GitHub 标为 Latest 的包可能是浏览器插件。Mac 预览版仅临时签名，未经 Apple 公证，macOS 可能阻止打开。请保留系统安全设置，必要时按 [Mac 构建指南](https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md) 在本机编译。
@@ -36,6 +36,6 @@
 
 ### 发布包对应哪个分支？
 
-请用 [Mac 发布标签](https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1) 或 [浏览器插件标签](https://github.com/noir-hedgehog/nanorca/tree/browser-v0.1.0) 查看对应源码。默认分支保留上游代码基线，直接构建它无法得到这个 Slim 预览版。
+请用 [Mac 发布标签](https://github.com/noir-hedgehog/nanorca/tree/nanorca-v1.4.309-preview.1) 或 [浏览器插件标签](https://github.com/noir-hedgehog/nanorca/tree/browser-v0.1.0) 查看对应源码。主分支用于 nanorca 开发。原版安装包保留在 [orca-fork](https://github.com/noir-hedgehog/orca-fork/releases)，该仓库继续用于向 [Orca](https://github.com/stablyai/orca) 提交改动。上游工作流保留在 [.github/upstream-workflows](../../.github/upstream-workflows)，不会在这里自动执行定时任务或发布。
 
 [MIT 许可](../../LICENSE) · [保留的上游中文说明](https://github.com/noir-hedgehog/nanorca/blob/88cbdfc64b2b8991fffe600baeb66b313161a539/docs/readme/README.zh-CN.md)
