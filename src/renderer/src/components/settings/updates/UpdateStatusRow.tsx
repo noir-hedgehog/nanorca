@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../../../../shared/app-lifecycle/identity/desktop-brand'
 import type React from 'react'
 import { useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
@@ -161,7 +162,11 @@ export function UpdateStatusRow({
           )}
         >
           <span className="shrink-0">
-            {t('settings.general.about.version', 'Orca {{version}}', { version: version.semver })}
+            {process.env.ORCA_SLIM_DESKTOP === '1'
+              ? `${DESKTOP_DISPLAY_NAME} ${version.semver}`
+              : t('settings.general.about.version', 'Orca {{version}}', {
+                  version: version.semver
+                })}
           </span>
           {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
         </div>

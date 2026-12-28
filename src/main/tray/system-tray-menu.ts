@@ -27,7 +27,7 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       : []),
     {
       id: 'open',
-      label: slim ? openLabel.replace('Orca', 'Orca Slim') : openLabel,
+      label: openLabel,
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },

@@ -11,5 +11,5 @@ export const checkAgentCliUpdates: typeof Service.checkAgentCliUpdates = async (
 
 export const runAgentCliUpdate: typeof Service.runAgentCliUpdate = async () => ({
   ok: false,
-  output: 'CLI updates are managed outside Orca Slim.'
+  output: 'CLI updates are managed outside nanorca.'
 })

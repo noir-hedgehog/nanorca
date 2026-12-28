@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../../../shared/app-lifecycle/identity/desktop-brand'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
@@ -90,7 +91,7 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
 export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const t = useTranslate()
   const appName =
-    process.env.ORCA_SLIM_DESKTOP === '1' ? 'Orca Slim' : t('auto.App.5096cbbc86', 'Orca')
+    process.env.ORCA_SLIM_DESKTOP === '1' ? DESKTOP_DISPLAY_NAME : t('auto.App.5096cbbc86', 'Orca')
   const toggleSidebar = appStoreActions.toggleSidebar
   const updateSettings = appStoreActions.updateSettings
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)

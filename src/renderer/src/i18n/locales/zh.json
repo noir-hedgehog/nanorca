@@ -4440,10 +4440,10 @@
         "9b40d7b018": "复制"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca 是开源项目，如果它今天帮到了你，GitHub 星标会帮助其他开发者找到它",
+        "30c36231c1": "nanorca 是开源项目。如果它帮到了你，欢迎在 GitHub 上点个 Star，让更多开发者发现它。",
         "b5e685e4d9": "关闭",
-        "5f6df21046": "喜欢 Orca 吗？",
-        "2d67b6c849": "在 GitHub 上点击 Star",
+        "5f6df21046": "喜欢 nanorca 吗？",
+        "2d67b6c849": "在 GitHub 上点 Star",
         "af3c9bbb37": "正在Star…",
         "d32015fec7": "正在打开...",
         "157bb5ecbb": "打开 GitHub",
@@ -9909,7 +9909,7 @@
           "confirm_running_work_close": "关闭活动聊天或终端前确认"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "点击 Orca Star 支持项目",
+          "6922c1fa2b": "在 GitHub 上为 nanorca 点 Star",
           "964acc6bb4": "加星标"
         },
         "GeneralUpdateSettingsSection": {
@@ -12040,7 +12040,7 @@
             "06ea5a69a6": "GitHub",
             "e4fb4516d0": "星星",
             "e0b8c8bc25": "点赞 GitHub Star 支持该项目(通过 gh CLI)",
-            "36a72f0d9e": "在 GitHub 上 Star Orca",
+            "36a72f0d9e": "在 GitHub 上为 nanorca 点 Star",
             "95b63edde7": "claude",
             "3462308bd3": "Token",
             "660528b048": "成本",
@@ -20863,7 +20863,7 @@
             "openGithub": "打开 GitHub",
             "starOnGithub": "在 GitHub 上点击 Star",
             "onboardingCompleted": "入门流程已完成！",
-            "body": "如果你目前喜欢 Orca，在 GitHub 上点击 Star 可以帮助其他开发者发现它",
+            "body": "喜欢 nanorca 的话，欢迎在 GitHub 上点个 Star，让更多开发者发现它。",
             "dismiss": "关闭",
             "later": "稍后"
           }

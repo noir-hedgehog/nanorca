@@ -1,3 +1,4 @@
+import { desktopLabel } from '../app-lifecycle/identity/desktop-brand'
 import i18next, {
   type BackendModule,
   type i18n as I18nInstance,
@@ -71,7 +72,8 @@ export function createOrcaI18n(options: {
   return {
     i18n,
     translate: (key, fallback, translateOptions) => {
-      const value = i18n.t(key, withEnglishPluralDefault(fallback, translateOptions))
+      const translated = i18n.t(key, withEnglishPluralDefault(fallback, translateOptions))
+      const value = translateOptions === undefined ? desktopLabel(key, translated) : translated
       return isPseudoLocalizationLocale(i18n.language) ? pseudoLocalizeString(value) : value
     },
     setPluginLanguagePacks: (packs) => {

@@ -273,6 +273,10 @@ export const electronViteConfig: UserConfig = {
     },
     plugins: [
       ...LAYOUT_OWNER_FOLD_PLUGINS,
+      desktop.slimDesktop && {
+        name: 'slim-window-titles',
+        transformIndexHtml: (html: string) => html.replace('<title>Orca', '<title>nanorca')
+      },
       react(reactPluginOptions()),
       tailwindcss(),
       createKatexWoff2OnlyPlugin(),

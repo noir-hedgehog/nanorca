@@ -5438,9 +5438,9 @@
         "activityMonitorCount_other": "{{count}} Hintergrundaufgaben werden überwacht"
       },
       "StarNagCard": {
-        "30c36231c1": "Orca ist Open Source. Wenn es heute hilfreich war, hilft ein Stern auf GitHub anderen Entwicklern, Orca zu finden.",
+        "30c36231c1": "nanorca ist Open Source. Wenn es heute hilfreich war, hilft ein Stern auf GitHub anderen Entwicklern, nanorca zu finden.",
         "b5e685e4d9": "Ausblenden",
-        "5f6df21046": "Zufrieden mit Orca?",
+        "5f6df21046": "Zufrieden mit nanorca?",
         "2d67b6c849": "Stern auf GitHub vergeben",
         "af3c9bbb37": "Stern wird vergeben…",
         "d32015fec7": "Wird geöffnet…",
@@ -10919,7 +10919,7 @@
           "5cb5475664": "Vor dem Schließen angehefteter Tabs nachfragen"
         },
         "GeneralSupportSection": {
-          "6922c1fa2b": "Orca auf GitHub einen Stern geben",
+          "6922c1fa2b": "nanorca auf GitHub einen Stern geben",
           "964acc6bb4": "Stern vergeben"
         },
         "GeneralUpdateSettingsSection": {
@@ -13099,7 +13099,7 @@
             "06ea5a69a6": "github",
             "e4fb4516d0": "Stern",
             "e0b8c8bc25": "Das Projekt über die gh-CLI mit einem GitHub-Stern unterstützen.",
-            "36a72f0d9e": "Orca auf GitHub einen Stern geben",
+            "36a72f0d9e": "nanorca auf GitHub einen Stern geben",
             "95b63edde7": "claude",
             "3462308bd3": "Token",
             "660528b048": "Kosten",
@@ -21858,7 +21858,7 @@
             "openGithub": "GitHub öffnen",
             "starOnGithub": "Stern auf GitHub vergeben",
             "onboardingCompleted": "Einführung abgeschlossen!",
-            "body": "Wenn dir Orca bisher gefällt, hilft ein Stern auf GitHub anderen Entwicklern, die App zu entdecken.",
+            "body": "Wenn dir nanorca bisher gefällt, hilft ein Stern auf GitHub anderen Entwicklern, die App zu entdecken.",
             "dismiss": "Ausblenden",
             "later": "Später"
           }
