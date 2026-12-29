@@ -1,3 +1,4 @@
+import { DESKTOP_DISPLAY_NAME } from '../../../../../shared/app-lifecycle/identity/desktop-brand'
 import React from 'react'
 import {
   BookOpen,
@@ -229,7 +230,7 @@ export function HelpMenuItems({
         <RotateCw className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Orca').replace(
           'Orca',
-          process.env.ORCA_SLIM_DESKTOP === '1' ? 'Orca Slim' : 'Orca'
+          DESKTOP_DISPLAY_NAME
         )}
       </DropdownMenuItem>
     </>

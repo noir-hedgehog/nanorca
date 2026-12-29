@@ -1,4 +1,4 @@
-# Slim Linux server
+# nanorca server for Linux
 
 This fork offers a Node server profile for Linux. It keeps the runtime protocol, desktop pairing, Cloud, account authentication, signed webhooks, connectors, MCP, bot storage, workspaces, terminals, journals and the CLI. No desktop build is required.
 
@@ -8,15 +8,15 @@ Use the repository's pinned Node and pnpm versions, a C/C++ toolchain, Python an
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
-ORCA_BACKGROUND_LAUNCH=1 ORCA_SLIM_SERVER=1 pnpm build:orcad
+pnpm run build:nanorca:server
 ```
 
-Use the resulting `out/orcad` and its sibling `out/runtimes` together. Preserve the root MIT license, native asset licenses and the matching Node license when distributing. The slim artifact has its own file list and content version. A full desktop template or an upstream update may replace this layout. Install it as a separate release and retain the previous directory.
+Use the resulting `out/orcad` and its sibling `out/runtimes` together. Preserve the root MIT license, native asset licenses and the matching Node license when distributing. The server artifact has its own file list and content version. A full desktop template or an upstream update may replace this layout. Install it as a separate release and retain the previous directory.
 
 ## Runtime scope
 
 - Codex uses its app server. Cursor and DeepSeek Harness use their native ACP launch specifications. The structured runtime advertises exactly `codex`, `cursor` and `dsh`. Supply each executable and its own authorized account separately. On Linux the native DSH resolver also looks in `providers/bin` beside `orcad` for a real `dsh --profile acp` installation. Its interactive terminal UI requires a separate dsh-tui installation.
-- The compiler selects slim ACP and managed CLI definitions, drops other structured adapters and limits the launch catalog. The build checks emitted modules and registration order. Inspect `out/slim-modules.json` for the actual module inventory. The repository lockfile still covers the full build and tests.
+- The compiler selects nanorca ACP and managed CLI definitions, drops other structured adapters and limits the launch catalog. The build checks emitted modules and registration order. Inspect `out/slim-modules.json` for the actual module inventory. The repository lockfile still covers the full build and tests.
 - The build omits the mobile web page, embedded browser and cookie importer, speech recognizer, computer-use sidecar, emulator RPC, native chat visuals and Claude setup and conversation-fork workers. Paired desktop access remains available.
 - Only GitHub remains registered for hosted reviews. Google setup and polling, Linear sign-in refresh, Jira, GitLab and Bitbucket integration RPCs, desktop browser command forwarding, WSL hook relay and non-selected CLI hook installers are excluded. Existing links and credentials can still be decoded. Workspace Git operations and Cloud webhook delivery remain available.
 - Terminal MCP keeps the Codex adapter and Cursor file synchronization. Native ACP tools retain their normal transport. Existing settings for other CLIs are left untouched.
