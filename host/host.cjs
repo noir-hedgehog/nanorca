@@ -17,7 +17,7 @@ function cli(args) {
       timeout: 18000,
     })
     const failed = () =>
-      reject(new Error('未能确认结果，请检查本机 Orca Slim 和目标会话。发送后请先核对，避免重复。'))
+      reject(new Error('未能确认结果，请检查本机 nanorca 和目标会话。发送后请先核对，避免重复。'))
     child.on('error', failed)
     child.stdin.on('error', failed)
     child.stdin.end(JSON.stringify([...args, '--environment', 'local', '--json']))

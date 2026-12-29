@@ -10,7 +10,6 @@ const base = path.resolve(__dirname, '..'),
 const ext = process.env.TEST_EXTENSION || path.join(base, 'extension')
 const id = fs.readFileSync(base + '/host/id', 'utf8').trim(),
   real = process.argv.includes('--live-list')
-const bin = '/Applications/Orca Slim.app/Contents/MacOS/Orca Slim'
 const profile = tmp + '/profile',
   host = tmp + '/host',
   chat = 'a'.repeat(36)

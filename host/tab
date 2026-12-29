@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
-unset NODE_OPTIONS NODE_PATH
+dir="$(cd "$(dirname "$0")" && pwd)"
+unset NODE_OPTIONS NODE_PATH ELECTRON_EXTRA_LAUNCH_ARGS
 export ELECTRON_RUN_AS_NODE=1
-exec "/Applications/Orca Slim.app/Contents/MacOS/Orca Slim" "$(dirname "$0")/tab.cjs" "$@"
+. "$dir/desktop.sh"
+app=$(find_desktop)
+exec "$app" "$dir/tab.cjs" "$@"

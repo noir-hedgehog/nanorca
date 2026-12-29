@@ -8,7 +8,7 @@ const fail = (message) => {
 const call = async (data) => {
   const reply = await chrome.runtime
     .sendNativeMessage(HOST, data)
-    .catch(() => fail('未连接，请检查本机桥接和 Orca Slim。'))
+    .catch(() => fail('未连接，请检查本机桥接和 nanorca。'))
   if (!reply?.ok) fail(reply?.error || '本机桥接未响应')
   return reply
 }
