@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f2" />
-    <title>nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台</title>
+    <title>nanorca — Mac 上的多智能体 AI 编程工作台</title>
     <meta
       name="description"
-      content="nanorca（Orca Slim）是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。"
+      content="nanorca是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。"
     />
-    <meta property="og:title" content="nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台" />
+    <meta property="og:title" content="nanorca — Mac 上的多智能体 AI 编程工作台" />
     <meta
       property="og:description"
       content="在 Apple 芯片 Mac 上用 nanorca 管理 Codex、Cursor 和 DeepSeek Harness 会话，或从 Chrome 将选区发给本机 Bot。"
@@ -22,17 +22,16 @@
     <link rel="sitemap" type="application/xml" href="sitemap.xml" />
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer src="site.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="site.js?v=6"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "nanorca",
         "@id": "https://noir-hedgehog.github.io/nanorca/#app",
-        "alternateName": "Orca Slim",
         "url": "https://noir-hedgehog.github.io/nanorca/",
-        "description": "nanorca（Orca Slim）是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。",
+        "description": "nanorca是面向 Apple 芯片 Mac 的开源 AI 编程工作台。在一个应用中使用 Codex、Cursor 和 DeepSeek Harness，把独立任务交给后台 Worker，或配对 Linux 服务器。",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 13.4+",
         "processorRequirements": "Apple silicon",
@@ -50,8 +49,8 @@
       }
     </script>
   </head>
-  <body>
-    <header id="top">
+  <body id="top">
+    <header>
       <div class="wrap bar">
         <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="50" height="35" />nanorca</a>
         <nav id="nav">
@@ -228,7 +227,7 @@
             <h3><span data-en="Pair a Linux server">配对 Linux 主机</span></h3>
             <p>
               <span
-                data-en="Run the slim server on your own Linux host. Pair it with your Mac to access remote workspaces, terminals, and conversations."
+                data-en="Run the nanorca server on your own Linux host. Pair it with your Mac to access remote workspaces, terminals, and conversations."
                 >在自己的 Linux 服务器运行精简服务端，从 Mac 配对访问远程工作区、终端和会话。</span
               >
             </p>
@@ -295,8 +294,8 @@
               <div class="compat">Apple silicon · macOS 13.4+</div>
               <p>
                 <span
-                  data-en="The app is named Orca Slim. This ad hoc signed preview is not notarized by Apple. macOS may block it. A source build guide is available below."
-                  >应用名为 Orca Slim。预览版仅临时签名，未经 Apple 公证，macOS
+                  data-en="This ad hoc signed preview is not notarized by Apple. macOS may block it. A source build guide is available below."
+                  >预览版仅临时签名，未经 Apple 公证，macOS
                   可能阻止打开。下方提供源码构建方式。</span
                 >
               </p>
@@ -341,22 +340,21 @@
                 >
                   <rect x="2" y="3" width="20" height="18" rx="3" />
                   <path d="M2 9h20M6 6h.1M9 6h.1M12 6h.1m0 6v6m-3-3h6" /></svg
-                ><small>0.1.0</small>
+                ><small>0.2.0</small>
               </div>
               <h3>nanorca Browser</h3>
               <div class="compat">
-                <span data-en="Chrome extension · Requires the Mac app">Chrome 扩展 · 需本机 Mac 桌面版</span>
+                <span data-en="Chrome side panel · Requires the Mac app">Chrome 侧栏 · 需本机 Mac 桌面版</span>
               </div>
               <p>
                 <span
-                  data-en="Send a page, selection or screenshot to a Bot chat. Unzip, run install.command, then load the extension in Chrome developer mode."
-                  >把网页、选区或截图发送到指定 Bot 会话。解压后运行 install.command，再用 Chrome
-                  开发者模式加载扩展。</span
+                  data-en="Search Bots and chats together. Reopen the side panel to continue a conversation. Attach a page, selection or screenshot when needed."
+                  >在侧栏搜索 Bot 或会话，打开就能接着聊。需要时再附上网页、选区或截图。</span
                 >
               </p>
               <a
                 class="getZip"
-                href="https://github.com/noir-hedgehog/orca-fork/releases/download/browser-v0.1.0/nanorca-browser-0.1.0-mac.zip"
+                href="https://github.com/noir-hedgehog/nanorca/releases/download/browser-v0.2.0/nanorca-browser-0.2.0-mac.zip"
                 ><svg
                   width="24"
                   height="24"
@@ -369,13 +367,13 @@
                   aria-hidden="true"
                 >
                   <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
-                ><span data-en="Download extension">下载浏览器插件</span><small>30 KiB</small></a
+                ><span data-en="Download extension">下载浏览器插件</span><small>34 KiB</small></a
               >
               <div class="release-links">
-                <a href="https://github.com/noir-hedgehog/orca-fork/releases/tag/browser-v0.1.0"
+                <a id="browser-guide" href="browser/"
                   ><span data-en="Setup guide">安装步骤</span> ↗</a
                 ><a
-                  href="https://github.com/noir-hedgehog/orca-fork/releases/download/browser-v0.1.0/SHA256SUMS"
+                  href="https://github.com/noir-hedgehog/nanorca/releases/download/browser-v0.2.0/SHA256SUMS"
                   >SHA-256</a
                 >
               </div>
@@ -392,7 +390,7 @@
               <a
                 id="doc"
                 class="textLink"
-                href="https://github.com/noir-hedgehog/nanorca/blob/nanorca-v1.4.309-preview.1/docs/slim-mac.md"
+                href="https://github.com/noir-hedgehog/nanorca/blob/main/docs/nanorca-mac.md"
                 ><span data-en="Read the build guide">阅读完整构建指南</span>
                 <svg class="ic arrow-up-right" aria-hidden="true">
                   <use href="assets/icons.svg#arrow-up-right"></use></svg
@@ -407,11 +405,11 @@
                   <span><span data-en="Copy">复制</span></span>
                 </button>
               </div>
-              <pre><code id="cmd">git clone --depth 1 --branch nanorca-v1.4.309-preview.1 https://github.com/noir-hedgehog/nanorca.git
+              <pre><code id="cmd">git clone --depth 1 --branch main https://github.com/noir-hedgehog/nanorca.git
 cd nanorca
 pnpm install --frozen-lockfile --ignore-scripts
-bash config/scripts/desktop-build/build-mac-slim.sh</code></pre>
-              <div id="output">构建产物位于 dist/slim/mac-arm64/Orca Slim.app</div>
+pnpm run build:nanorca:mac</code></pre>
+              <div id="output">构建完成后，脚本会自动验证应用签名。</div>
             </div>
           </div>
         </div>
@@ -435,9 +433,8 @@ bash config/scripts/desktop-build/build-mac-slim.sh</code></pre>
             </summary>
             <p>
               <span
-                data-en="Install nanorca Browser, select a passage on a web page, click the whale icon and choose 选区. Review the excerpt and pick a local Bot and chat. You can send text with temporary control off."
-                >安装 nanorca Browser 后，在网页选中文字，点击虎鲸图标并选择「选区」。核对预览，选择本机 Bot
-                和目标会话即可发送。只分享文字时无需开启临时操作。</span
+                data-en="Select text on the page, click the whale icon, then choose 添加网页 → 选中文字. Check the preview and the chat before sending. Temporary control can stay off."
+                >在网页上选中文字，点虎鲸图标，在侧栏选择「添加网页 → 选中文字」。核对预览和目标会话后发送。只分享文字时无需开启临时操作。</span
               >
               <a
                 href="https://github.com/noir-hedgehog/nanorca/blob/main/docs/readme/nanorca-guide.md#chrome-selection"
@@ -452,9 +449,8 @@ bash config/scripts/desktop-build/build-mac-slim.sh</code></pre>
             </summary>
             <p>
               <span
-                data-en="nanorca is an independent fork of the MIT-licensed Orca for multiple agents and remote workspaces. The Mac app is named Orca Slim."
-                >nanorca 基于 MIT 许可的 Orca 独立开发，专注于多智能体和远程工作区。Mac 应用名称为 Orca
-                Slim。</span
+                data-en="nanorca is an independent fork of the MIT-licensed Orca for multiple agents and remote workspaces."
+                >nanorca 基于 MIT 许可的 Orca 独立开发，专注于多智能体和远程工作区。</span
               >
               <a href="https://github.com/stablyai/orca"
                 ><span data-en="Upstream project">上游项目</span> ↗</a
@@ -494,8 +490,8 @@ bash config/scripts/desktop-build/build-mac-slim.sh</code></pre>
             </summary>
             <p>
               <span
-                data-en="Yes. Orca Slim uses a separate app ID and data directory. Chats are not imported automatically. CLI accounts may be shared, so avoid editing the same workspace in both apps at once."
-                >可以。Orca Slim
+                data-en="Yes. nanorca uses a separate app ID and data directory. Chats are not imported automatically. CLI accounts may be shared, so avoid editing the same workspace in both apps at once."
+                >可以。nanorca
                 有独立的应用标识和数据目录，不会自动迁移原版会话。两个应用可能使用相同的命令行账号，请避免同时修改同一个工作区。</span
               >
             </p>

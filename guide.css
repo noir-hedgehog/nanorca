@@ -23,7 +23,13 @@ header, footer {
   font-size: 15px;
   padding: 22px 0;
 }
-header { border-bottom: 1px solid #deded7; }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #faf8f2;
+  border-bottom: 1px solid #deded7;
+}
 footer { margin: 56px 0 26px; border-top: 1px solid #deded7; }
 .brand { gap: 9px; font-weight: 700; letter-spacing: -.04em; font-size: 23px; }
 .version {
@@ -41,7 +47,7 @@ h1 {
 }
 .intro { color: #545550; font-size: clamp(17px, 2vw, 20px); }
 nav { border-block: 1px solid #deded7; padding: 16px 0; margin: 32px 0; font-size: 15px; }
-section { scroll-margin-top: 20px; margin-top: 44px; }
+section { scroll-margin-top: 104px; margin-top: 44px; }
 h2 { font-size: clamp(23px, 4vw, 30px); line-height: 1.28; letter-spacing: -.03em; }
 h2 a, header a { text-decoration: none; color: inherit; }
 h2 a:hover::after { content: " #"; }
@@ -57,4 +63,22 @@ h1 span { white-space: nowrap; }
 @media (max-width: 540px) {
   nav { display: grid; grid-template-columns: auto 1fr; gap: 12px; font-size: 14px; }
   nav:lang(en) { grid-template-columns: 1fr; gap: 5px; }
+}
+.example {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(180px, 32%);
+  align-items: center;
+  gap: 32px;
+}
+.example img {
+  width: 100%;
+  height: auto;
+  max-width: 260px;
+  justify-self: center;
+  border: 1px solid #deded7;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #2623100d;
+}
+@media (max-width: 560px) {
+  .example { grid-template-columns: 1fr; gap: 8px; }
 }

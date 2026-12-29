@@ -168,19 +168,19 @@ function build() {
         '在 Linux 主机上准备 Node.js 24、pnpm 12.18.0、C/C++ 工具链、Python 和 Rust（含 Cargo）。无需安装桌面环境。',
         'On Linux, install Node.js 24, pnpm 12.18.0, a C/C++ toolchain, Python, and Rust with Cargo. No desktop required.',
       )
-  const ref = mac ? 'nanorca-v1.4.309-preview.1' : 'mac-slim'
+  const ref = 'main'
   $('#doc').href =
-    'https://github.com/noir-hedgehog/nanorca/blob/' + ref + '/docs/slim-' + (mac ? 'mac' : 'server') + '.md'
+    'https://github.com/noir-hedgehog/nanorca/blob/' + ref + '/docs/nanorca-' + (mac ? 'mac' : 'server') + '.md'
   $('#cmd').textContent = [
     'git clone --depth 1 --branch ' + ref + ' https://github.com/noir-hedgehog/nanorca.git',
     'cd nanorca',
     'pnpm install --frozen-lockfile --ignore-scripts',
     mac
-      ? 'bash config/scripts/desktop-build/build-mac-slim.sh'
-      : 'ORCA_BACKGROUND_LAUNCH=1 ORCA_SLIM_SERVER=1 pnpm build:orcad',
+      ? 'pnpm run build:nanorca:mac'
+      : 'pnpm run build:nanorca:server',
   ].join('\n')
   $('#output').textContent = mac
-    ? t('构建产物位于 dist/slim/mac-arm64/Orca Slim.app', 'Output in dist/slim/mac-arm64/Orca Slim.app')
+    ? t('构建完成后，脚本会自动验证应用签名。', 'The build script verifies the app signature.')
     : t(
         '部署时请一并保留 out/orcad 和 out/runtimes',
         'Keep out/orcad and out/runtimes together when deploying.',
@@ -211,9 +211,10 @@ $('#copy').onclick = async () => {
 function language() {
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   document.title = t(
-    'nanorca（Orca Slim）— Mac 上的多智能体 AI 编程工作台',
-    'nanorca (Orca Slim) — AI coding workspace for Apple silicon Macs',
+    'nanorca — Mac 上的多智能体 AI 编程工作台',
+    'nanorca — AI coding workspace for Apple silicon Macs',
   )
+  $('#browser-guide').href = t('browser/', 'en/browser/')
   $('#lang span').textContent = t('EN', '中文')
   labels.forEach(([el, cn]) => (el.textContent = t(cn, el.dataset.en)))
   build()
@@ -249,10 +250,19 @@ document.addEventListener('keydown', (e) => {
     $('#menu').focus()
   }
 })
+const header = $('header')
+const sections = all('#nav a').map((link) => ({ link, target: $(link.hash) }))
 function active() {
-  all('nav a').forEach((a) =>
-    a.classList.toggle('current', a.hash === (location.hash === '#demo' ? '#top' : location.hash || '#top')),
-  )
+  const threshold = header.offsetHeight + 24
+  const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+  const current = atEnd ? sections.at(-1) : sections.findLast(({ target }) => target.getBoundingClientRect().top <= threshold)
+  for (const section of sections) {
+    const selected = section === current
+    section.link.classList.toggle('current', selected)
+    if (selected) section.link.setAttribute('aria-current', 'location')
+    else section.link.removeAttribute('aria-current')
+  }
 }
-addEventListener('hashchange', active)
+addEventListener('scroll', active, { passive: true })
+addEventListener('resize', active)
 active()

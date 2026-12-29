@@ -5,6 +5,7 @@
   font-display: swap;
 }
 :root {
+  --bar-height: 86px;
   --paper: #faf8f2;
   --ink: #191a18;
   --muted: #60615e;
@@ -18,7 +19,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 25px;
+  scroll-padding-top: calc(var(--bar-height) + 12px);
 }
 body {
   background: var(--paper);
@@ -91,7 +92,9 @@ p {
   margin: auto;
 }
 header {
-  position: relative;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
   z-index: 2;
 }
 .bar,
@@ -101,7 +104,7 @@ footer .wrap {
   justify-content: space-between;
 }
 .bar {
-  height: 86px;
+  height: var(--bar-height);
 }
 .brand {
   font-size: 28px;
@@ -929,8 +932,8 @@ footer .wrap > a:last-child {
   .heroContent {
     padding-bottom: 6vw;
   }
-  .bar {
-    height: 76px;
+  :root {
+    --bar-height: 76px;
   }
 }
 @media (max-width: 810px) {
@@ -1029,9 +1032,7 @@ footer .wrap > a:last-child {
 @media (max-width: 720px) {
   :root {
     --width: 89%;
-  }
-  .bar {
-    height: 68px;
+    --bar-height: 68px;
   }
   .brand {
     font-size: 23px;
